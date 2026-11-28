@@ -1,6 +1,6 @@
 {
   "checkpoint": "serve/release/model.pt",
-  "model_sha256": "bcaaae03803cd1969f401d1dfcf30b32ec70a29f2126e5b1af3da6c9f08d334c",
+  "model_sha256": "dd46ee6dbf78e9d1fe54abf0e53c86b759faae3f7409ebcb94c06423cdbfae11",
   "registry_version": "0.7.0",
   "snapshot": "tests/fixtures/snapshot",
   "seed": 0,
