@@ -8,9 +8,11 @@ import re
 from pathlib import Path
 
 from ingest.epd.layers import (
+    HEALTH_MISSING_SHARE,
     LIMITS_PER_KG,
     Build,
     Layer,
+    borrow_undeclared,
     health_status,
     mass_law_reduction,
     number,
@@ -19,6 +21,8 @@ from ingest.epd.layers import (
 )
 
 CANDIDATES = Path("data/facade/epd/candidates.csv")
+#: Products with every value known, drawn by rounds with deliberate gaps.
+COMPLETE_PRODUCTS = Path("data/facade/complete_products.json")
 
 SURFACE_RESISTANCES = 0.17
 #: Product rules for groups that match a facade term but are another product.
@@ -171,18 +175,23 @@ def without_unit_errors(layers: list[Layer]) -> list[Layer]:
 
 
 class Library:
-    """The layer EPDs available to each role and kind."""
+    """The layer EPDs available to each role and kind.
 
-    def __init__(self, layers: list[Layer]):
+    A complete library takes each flow an EPD leaves undeclared from another EPD of the same role and kind, and
+    always assigns a health status, so its products have every value known.
+    """
+
+    def __init__(self, layers: list[Layer], complete: bool = False):
         self.layers = layers
+        self.complete = complete
 
     @classmethod
-    def load(cls, path: Path = CANDIDATES) -> "Library":
+    def load(cls, path: Path = CANDIDATES, complete: bool = False) -> "Library":
         if not path.exists():
             raise FileNotFoundError(f"no EPD table at {path}; run python -m ingest.facade.epd_search first")
         with path.open(encoding="utf-8") as handle:
             layers = [layer for row in csv.DictReader(handle) if (layer := layer_from(row))]
-        return cls(without_unit_errors(layers))
+        return cls(without_unit_errors(layers), complete)
 
     def of(self, role: str, *kinds: str) -> list[Layer]:
         return [l for l in self.layers if l.role == role and (not kinds or l.kind in kinds)]
@@ -191,7 +200,8 @@ class Library:
         options = self.of(role, *kinds) or self.of(role)
         if not options:
             raise LookupError(f"the EPD table holds no {role} layer")
-        return rng.choice(options)
+        chosen = rng.choice(options)
+        return borrow_undeclared(chosen, options, rng) if self.complete else chosen
 
     def summary(self) -> dict[str, int]:
         counts: dict[str, int] = {}
@@ -344,10 +354,38 @@ TYPOLOGIES = {
 
 def product(library: Library, rng: random.Random, typology: str, key: str) -> dict:
     build, performance = TYPOLOGIES[typology](library, rng)
-    values = {**build.indicators(), **performance, "health": health_status(rng)}
+    health = health_status(rng, 0.0 if library.complete else HEALTH_MISSING_SHARE)
+    values = {**build.indicators(), **performance, "health": health}
     kept = {
         name: value if isinstance(value, str) else round(value, 4)
         for name, value in values.items()
         if value is not None
     }
     return {"id_prod": key, "typology": typology, "sources": sorted(set(build.sources)), **kept}
+
+
+def compose_all(library: Library, per_typology: int, seed: int) -> list[dict]:
+    rng = random.Random(seed)
+    prefix = "complete_" if library.complete else ""
+    return [
+        product(library, rng, typology, f"{prefix}{typology}_{index:04d}")
+        for typology in TYPOLOGIES
+        for index in range(per_typology)
+    ]
+
+
+def main() -> None:
+    import argparse
+    import json
+
+    parser = argparse.ArgumentParser(description="Compose facade products with every value known, for rounds with deliberate gaps.")
+    parser.add_argument("--per-typology", type=int, default=2_000)
+    parser.add_argument("--seed", type=int, default=1)
+    args = parser.parse_args()
+    products = compose_all(Library.load(complete=True), args.per_typology, args.seed)
+    COMPLETE_PRODUCTS.write_text(json.dumps(products), encoding="utf-8")
+    print(f"wrote {len(products)} products to {COMPLETE_PRODUCTS}")
+
+
+if __name__ == "__main__":
+    main()

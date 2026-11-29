@@ -511,6 +511,8 @@ class ComparisonSet(Base):
     )
     generator_key: Mapped[str | None] = mapped_column(Text)
     external_id: Mapped[str] = mapped_column(Text, nullable=False)
+    #: external id of the set this one copies with gaps added; the two share a fold
+    twin_of: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[str] = mapped_column(Text, nullable=False)
 
 

@@ -65,7 +65,7 @@ def strata_within(prepared: Prepared, sets: Sequence[int]) -> dict[str, list[int
         return len(prepared.combo_context_slots[int(prepared.set_combo[s])])
 
     def kind(s: int) -> str:
-        generator = prepared.set_generator[s]
+        generator = metrics_module.without_gaps(prepared.set_generator[s])
         if generator == "across":
             return "across"
         return "within" if isinstance(generator, str) and generator.startswith("within") else "other"
@@ -77,6 +77,7 @@ def strata_within(prepared: Prepared, sets: Sequence[int]) -> dict[str, list[int
         "Three or four contexts": [s for s in sets if contexts(s) >= 3],
         "Within one typology": [s for s in sets if kind(s) == "within"],
         "Across typologies": [s for s in sets if kind(s) == "across"],
+        "With deliberate gaps": [s for s in sets if metrics_module.has_gaps(prepared.set_generator[s])],
     }
     return {name: found for name, found in strata.items() if found}
 

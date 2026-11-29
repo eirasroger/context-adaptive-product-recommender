@@ -9,7 +9,8 @@ from pathlib import Path
 
 from core.registry import Registry
 from eval.metrics import SHORTLIST_ACROSS, SHORTLIST_WITHIN
-from ingest.partition.compose import PLAUSIBLE, PRODUCTS
+from ingest import gaps
+from ingest.partition.compose import COMPLETE_PRODUCTS, PLAUSIBLE, PRODUCTS
 
 CATEGORY_KEY = "indoor_partition"
 DATASET_DIR = Path("data/partition")
@@ -104,9 +105,8 @@ def stretched_shortlist(rng: random.Random, pools: dict[str, list[dict]], extern
     return kind, alternatives
 
 
-def synthesise(registry: Registry, products: list[dict], sets: int, seed: int, first: int = 1,
-               stretched_share: float = 0.0) -> list[dict]:
-    rng = random.Random(seed)
+def drawer(registry: Registry, products: list[dict], stretched_share: float = 0.0) -> gaps.Draw:
+    """Draws one complete scenario from the products under a fresh situation and stakeholders."""
     pools: dict[str, list[dict]] = {}
     for product in products:
         pools.setdefault(product["typology"], []).append(product)
@@ -114,18 +114,25 @@ def synthesise(registry: Registry, products: list[dict], sets: int, seed: int, f
     baseline = category.default_context_key
     others = sorted(category.available_contexts - {baseline})
     stakeholders = sorted(registry.stakeholders)
-    scenarios = []
-    for index in range(first, first + sets):
-        external_id = f"partition_{index:06d}"
+
+    def draw(rng: random.Random, external_id: str) -> dict:
         contexts = situation(rng, baseline, others)
         chosen = rng.sample(stakeholders, _pick(rng, STAKEHOLDER_COUNT_WEIGHTS))
         if stretched_share and rng.random() < stretched_share:
             kind, alternatives = stretched_shortlist(rng, pools, external_id)
         else:
             kind, alternatives = shortlist(rng, pools)
-        scenarios.append({"id": external_id, "shortlist": kind, "contexts": contexts,
-                          "stakeholders": chosen, "alternatives": alternatives})
-    return scenarios
+        return {"id": external_id, "shortlist": kind, "contexts": contexts,
+                "stakeholders": chosen, "alternatives": alternatives}
+
+    return draw
+
+
+def synthesise(registry: Registry, products: list[dict], sets: int, seed: int, first: int = 1,
+               stretched_share: float = 0.0) -> list[dict]:
+    rng = random.Random(seed)
+    draw = drawer(registry, products, stretched_share)
+    return [draw(rng, f"partition_{index:06d}") for index in range(first, first + sets)]
 
 
 def extend(registry: Registry, path: Path, products: list[dict], sets: int, seed: int) -> None:
@@ -133,6 +140,17 @@ def extend(registry: Registry, path: Path, products: list[dict], sets: int, seed
     scenarios = json.loads(path.read_text(encoding="utf-8"))
     first = 1 + max(int(s["id"].rsplit("_", 1)[1]) for s in scenarios)
     scenarios += synthesise(registry, products, sets, seed, first, STRETCHED_SET_SHARE)
+    path.write_text(json.dumps(scenarios), encoding="utf-8")
+
+
+def extend_with_gaps(registry: Registry, path: Path, products: list[dict], sets: int, seed: int,
+                     strategy: str, pattern: str | None, twin_share: float) -> None:
+    """Append sets of complete products that each carry deliberate gaps; a share are twins of labelled sets."""
+    scenarios = json.loads(path.read_text(encoding="utf-8"))
+    labels_path = path.with_name(LLM_LABELS_FILE)
+    labelled = {e["id"] for e in json.loads(labels_path.read_text(encoding="utf-8"))} if labels_path.exists() else set()
+    scenarios += gaps.append(registry, CATEGORY_KEY, scenarios, labelled, drawer(registry, products, STRETCHED_SET_SHARE),
+                             "partition", sets, seed, strategy, pattern, twin_share)
     path.write_text(json.dumps(scenarios), encoding="utf-8")
 
 
@@ -144,6 +162,8 @@ def main() -> None:
     more = commands.add_parser("extend", help="append sets, half of them holding stretched products")
     more.add_argument("--sets", type=int, required=True)
     more.add_argument("--seed", type=int, required=True)
+    gapped = commands.add_parser("gaps", help="append sets that each carry deliberate gaps")
+    gaps.add_arguments(gapped)
     parser.add_argument("--sets", type=int, default=4_000)
     parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
@@ -152,6 +172,13 @@ def main() -> None:
     if args.command == "extend":
         extend(open_registry(), path, products, args.sets, args.seed)
         print(f"appended {args.sets} sets to {path}")
+        return
+    if args.command == "gaps":
+        if not COMPLETE_PRODUCTS.exists():
+            raise SystemExit(f"no {COMPLETE_PRODUCTS}; run python -m ingest.partition.compose --complete --seed 1")
+        complete = json.loads(COMPLETE_PRODUCTS.read_text(encoding="utf-8"))
+        extend_with_gaps(open_registry(), path, complete, args.sets, args.seed, args.strategy, args.pattern, args.twins)
+        print(f"appended {args.sets} sets with {args.strategy} gaps to {path}")
         return
     if path.exists():
         raise SystemExit(f"{path} exists; labels refer to its scenarios, so it is never rewritten; append with extend")

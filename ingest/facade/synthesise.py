@@ -9,6 +9,7 @@ from typing import Callable, Sequence
 
 from core.registry import Registry
 from eval.metrics import SHORTLIST_ACROSS, SHORTLIST_UNUSUAL, SHORTLIST_WITHIN
+from ingest import gaps
 from ingest.generators import parametric
 from ingest.facade import compose, variants
 
@@ -196,12 +197,7 @@ def _append(
     scenarios_path, labels_path = directory / SCENARIOS_FILE, directory / LABELS_FILE
     scenarios = json.loads(scenarios_path.read_text(encoding="utf-8"))
     labels = json.loads(labels_path.read_text(encoding="utf-8"))
-    pools: dict[str, dict[str, dict]] = {}
-    for scenario in scenarios:
-        for alternative in scenario["alternatives"]:
-            if "derived_from" not in alternative:
-                pools.setdefault(alternative["typology"], {})[alternative["id_prod"]] = alternative
-    products = {typology: list(found.values()) for typology, found in sorted(pools.items())}
+    products = product_pools(scenarios)
 
     category = registry.category(CATEGORY_KEY)
     others = sorted(category.available_contexts - {category.default_context_key})
@@ -218,6 +214,49 @@ def _append(
         labels.append(label)
     scenarios_path.write_text(json.dumps(scenarios), encoding="utf-8")
     labels_path.write_text(json.dumps(labels), encoding="utf-8")
+    return sets
+
+
+def product_pools(scenarios: list[dict]) -> dict[str, list[dict]]:
+    """Every composed product in the dataset by typology, variants and sets with deliberate gaps left out."""
+    pools: dict[str, dict[str, dict]] = {}
+    for scenario in scenarios:
+        if "gaps" in scenario:
+            continue
+        for alternative in scenario["alternatives"]:
+            if "derived_from" not in alternative:
+                pools.setdefault(alternative["typology"], {})[alternative["id_prod"]] = alternative
+    return {typology: list(found.values()) for typology, found in sorted(pools.items())}
+
+
+def drawer(registry: Registry, products: dict[str, list[dict]]) -> gaps.Draw:
+    """Draws one scenario from these products by typology under a fresh situation and stakeholders."""
+    category = registry.category(CATEGORY_KEY)
+    others = sorted(category.available_contexts - {category.default_context_key})
+    stakeholders = sorted(registry.stakeholders)
+
+    def draw(rng: random.Random, external_id: str) -> dict:
+        contexts = situation(rng, category.default_context_key, others)
+        chosen = rng.sample(stakeholders, _pick(rng, STAKEHOLDER_COUNT_WEIGHTS))
+        kind, alternatives = shortlist(rng, products)
+        return {"id": external_id, "shortlist": kind, "contexts": contexts, "stakeholders": chosen,
+                "alternatives": alternatives}
+
+    return draw
+
+
+def extend_with_gaps(registry: Registry, directory: Path, complete: list[dict], sets: int, seed: int,
+                     strategy: str, pattern: str | None, twin_share: float) -> int:
+    """Append sets of complete products that each carry deliberate gaps; a share are twins of labelled sets."""
+    scenarios_path, labels_path = directory / SCENARIOS_FILE, directory / LLM_LABELS_FILE
+    scenarios = json.loads(scenarios_path.read_text(encoding="utf-8"))
+    labelled = {e["id"] for e in json.loads(labels_path.read_text(encoding="utf-8"))} if labels_path.exists() else set()
+    pools: dict[str, list[dict]] = {}
+    for product in complete:
+        pools.setdefault(product["typology"], []).append(product)
+    scenarios += gaps.append(registry, CATEGORY_KEY, scenarios, labelled, drawer(registry, pools), "synthetic",
+                             sets, seed, strategy, pattern, twin_share)
+    scenarios_path.write_text(json.dumps(scenarios), encoding="utf-8")
     return sets
 
 
@@ -247,11 +286,19 @@ def main() -> None:
     unusual = commands.add_parser("unusual", help="append sets that each hold an unusual variant of a product")
     unusual.add_argument("--sets", type=int, required=True)
     unusual.add_argument("--seed", type=int, required=True)
+    gapped = commands.add_parser("gaps", help="append sets that each carry deliberate gaps")
+    gaps.add_arguments(gapped)
     args = parser.parse_args()
     with session_scope(create_db_engine(JOINT_DB)) as session:
         registry = registry_module.from_session(session)
     if args.command == "unusual":
         added = extend_unusual(registry, DATASET_DIR, args.sets, args.seed)
+    elif args.command == "gaps":
+        if not compose.COMPLETE_PRODUCTS.exists():
+            raise SystemExit(f"no {compose.COMPLETE_PRODUCTS}; run python -m ingest.facade.compose")
+        complete = json.loads(compose.COMPLETE_PRODUCTS.read_text(encoding="utf-8"))
+        added = extend_with_gaps(registry, DATASET_DIR, complete, args.sets, args.seed, args.strategy, args.pattern,
+                                 args.twins)
     else:
         added = extend(registry, DATASET_DIR, args.sets, args.seed, COMBINED_CONTEXT_WEIGHTS)
     print(f"appended {added} sets to {DATASET_DIR / SCENARIOS_FILE}")

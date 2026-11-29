@@ -8,13 +8,15 @@ import json
 import math
 import random
 import statistics
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from pathlib import Path
 
 from ingest.epd.layers import (
+    HEALTH_MISSING_SHARE,
     LIMITS_PER_KG,
     Build,
     Layer,
+    borrow_undeclared,
     health_status,
     mass_law_reduction,
     number,
@@ -24,6 +26,8 @@ from ingest.epd.layers import (
 
 CURATED = Path("data/partition/epd/curated.csv")
 PRODUCTS = Path("data/partition/products.json")
+#: Products with every value known, drawn by rounds with deliberate gaps.
+COMPLETE_PRODUCTS = Path("data/partition/complete_products.json")
 PRODUCTS_PER_TYPOLOGY = 2_500
 
 INTERIOR_SURFACE_RESISTANCES = 0.26
@@ -115,13 +119,17 @@ TYPOLOGIES = ("framed", "masonry", "lined_masonry", "double_leaf")
 
 
 class Library:
-    """Real EPD values per kg, by layer type, from the curated partition search."""
+    """Real EPD values per kg, by layer type, from the curated partition search.
 
-    def __init__(self, layers: dict[str, list[Layer]]):
+    A complete library composes products with every value known, health included.
+    """
+
+    def __init__(self, layers: dict[str, list[Layer]], complete: bool = False):
         self.layers = layers
+        self.complete = complete
 
     @classmethod
-    def load(cls, path: Path = CURATED) -> "Library":
+    def load(cls, path: Path = CURATED, complete: bool = False) -> "Library":
         if not path.exists():
             raise FileNotFoundError(f"no EPD table at {path}; run python -m ingest.partition.epd_search first")
         layers: dict[str, list[Layer]] = {}
@@ -129,20 +137,14 @@ class Library:
             for row in csv.DictReader(handle):
                 if (layer := per_kg_layer(row)) is not None:
                     layers.setdefault(layer.role, []).append(layer)
-        return cls(layers)
+        return cls(layers, complete)
 
     def pick(self, rng: random.Random, name: str) -> Layer:
         """One real EPD; a flow it leaves undeclared comes from another EPD of the same layer."""
         options = self.layers.get(name)
         if not options:
             raise LookupError(f"the EPD table holds no {name} layer")
-        chosen = rng.choice(options)
-        values = dict(chosen.values)
-        for key, value in values.items():
-            if value is None:
-                donors = [o.values[key] for o in options if o.values[key] is not None]
-                values[key] = rng.choice(donors) if donors else None
-        return replace(chosen, values=values)
+        return borrow_undeclared(rng.choice(options), options, rng)
 
     def summary(self) -> dict[str, int]:
         return {name: len(layers) for name, layers in sorted(self.layers.items())}
@@ -400,15 +402,16 @@ def product(library: Library, rng: random.Random, typology: str, key: str, attem
     if rng.random() < 0.1:
         grade = max(1, grade - 1)
     values["impact_resistance"] = IMPACT_LEVELS[grade]
-    values["health"] = health_status(rng)
+    values["health"] = health_status(rng, 0.0 if library.complete else HEALTH_MISSING_SHARE)
     kept = {name: v if isinstance(v, str) else round(v, 4) for name, v in values.items() if v is not None}
     return {"id_prod": key, "sources": sorted(set(build.sources)), **kept}
 
 
 def compose_all(library: Library, per_typology: int, seed: int) -> list[dict]:
     rng = random.Random(seed)
+    prefix = "partition_complete" if library.complete else "partition"
     return [
-        product(library, rng, typology, f"partition_{typology}_{index:04d}")
+        product(library, rng, typology, f"{prefix}_{typology}_{index:04d}")
         for typology in TYPOLOGIES
         for index in range(per_typology)
     ]
@@ -434,13 +437,15 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--per-typology", type=int, default=PRODUCTS_PER_TYPOLOGY)
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--complete", action="store_true", help="every value known, for rounds with deliberate gaps")
     args = parser.parse_args()
-    library = Library.load()
+    library = Library.load(complete=args.complete)
     print(f"EPD layers: {library.summary()}")
     products = compose_all(library, args.per_typology, args.seed)
-    PRODUCTS.parent.mkdir(parents=True, exist_ok=True)
-    PRODUCTS.write_text(json.dumps(products), encoding="utf-8")
-    print(f"wrote {len(products)} products to {PRODUCTS}")
+    path = COMPLETE_PRODUCTS if args.complete else PRODUCTS
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(products), encoding="utf-8")
+    print(f"wrote {len(products)} products to {path}")
     print("10th to 90th percentiles:")
     print(describe(products))
 

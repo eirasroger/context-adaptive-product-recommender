@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import math
 import random
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
+from typing import Sequence
 
 HEALTH_WEIGHTS = {"h0": 0.05, "h1": 0.35, "h2": 0.35, "h3": 0.10, "h4": 0.08, "h5": 0.05, "h6": 0.02}
 #: Share of products whose health status is unknown, so labels and the model see missing values often.
@@ -123,5 +124,15 @@ def mass_law_reduction(surface_mass: float) -> float:
     return 36.5 * math.log10(surface_mass) - 38.5
 
 
-def health_status(rng: random.Random) -> str | None:
-    return None if rng.random() < HEALTH_MISSING_SHARE else weighted_choice(rng, HEALTH_WEIGHTS)
+def health_status(rng: random.Random, missing_share: float = HEALTH_MISSING_SHARE) -> str | None:
+    return None if rng.random() < missing_share else weighted_choice(rng, HEALTH_WEIGHTS)
+
+
+def borrow_undeclared(chosen: Layer, options: Sequence[Layer], rng: random.Random) -> Layer:
+    """The layer with each flow its EPD leaves undeclared taken from another EPD among the options."""
+    values = dict(chosen.values)
+    for key, value in values.items():
+        if value is None:
+            donors = [o.values[key] for o in options if o.values[key] is not None]
+            values[key] = rng.choice(donors) if donors else None
+    return replace(chosen, values=values)

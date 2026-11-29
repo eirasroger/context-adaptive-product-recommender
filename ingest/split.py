@@ -1,4 +1,4 @@
-"""Assign comparison sets to folds by hash, stratified by category and provenance."""
+"""Assign comparison sets to folds by hash, stratified by category and provenance; a twin joins its original."""
 
 from __future__ import annotations
 
@@ -46,36 +46,37 @@ def assign(
 
     rows = session.execute(
         select(
-            ComparisonSet.id, ComparisonSet.external_id,
+            ComparisonSet.id, ComparisonSet.external_id, ComparisonSet.twin_of,
             ComparisonSet.category_key, ComparisonSet.provenance_key,
         )
     ).all()
 
     # Ranking within a stratum keeps a small stratum from leaving a fold empty.
-    strata: dict[tuple[str, str], list[tuple[float, int]]] = defaultdict(list)
-    for set_id, external_id, category_key, provenance_key in rows:
-        strata[(category_key, provenance_key)].append(
-            (_fraction(split_key, external_id), set_id)
-        )
+    strata: dict[tuple[str, str], dict[str, list[int]]] = defaultdict(lambda: defaultdict(list))
+    for set_id, external_id, twin_of, category_key, provenance_key in rows:
+        strata[(category_key, provenance_key)][twin_of or external_id].append(set_id)
 
     assignments: list[dict] = []
     counts = dict.fromkeys(FOLDS, 0)
-    for members in strata.values():
-        members.sort()
-        total = len(members)
+    for groups in strata.values():
+        ranked = sorted(groups.items(), key=lambda item: (_fraction(split_key, item[0]), item[0]))
+        total = sum(len(members) for members in groups.values())
         n_val = round(total * val_fraction)
         n_test = round(total * test_fraction)
-        for index, (_, set_id) in enumerate(members):
-            if index < n_val:
+        placed = 0
+        for _, members in ranked:
+            if placed < n_val:
                 fold = "val"
-            elif index < n_val + n_test:
+            elif placed < n_val + n_test:
                 fold = "test"
             else:
                 fold = "train"
-            counts[fold] += 1
-            assignments.append(
-                {"comparison_set_id": set_id, "split_key": split_key, "fold": fold}
-            )
+            for set_id in members:
+                counts[fold] += 1
+                assignments.append(
+                    {"comparison_set_id": set_id, "split_key": split_key, "fold": fold}
+                )
+            placed += len(members)
 
     for start in range(0, len(assignments), 5_000):
         session.execute(insert(DatasetSplit.__table__), assignments[start : start + 5_000])

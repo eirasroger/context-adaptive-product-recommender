@@ -92,7 +92,7 @@ def ingest(
         rows[ComparisonSet].append({
             "id": set_id, "category_key": CATEGORY_KEY, "source_key": SOURCE_KEY,
             "provenance_key": provenance, "generator_key": scenario["shortlist"],
-            "external_id": external_id, "created_at": now,
+            "external_id": external_id, "twin_of": scenario.get("twin_of"), "created_at": now,
         })
         rows[ComparisonSetContext] += [{"set_id": set_id, "context_key": key} for key in scenario["contexts"]]
         rows[ComparisonSetStakeholder] += [{"set_id": set_id, "stakeholder_key": key} for key in scenario["stakeholders"]]
