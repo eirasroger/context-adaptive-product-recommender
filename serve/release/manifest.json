@@ -36,24 +36,24 @@
       }
     },
     "overall": {
-      "band_placement": 0.015529436342647387,
-      "gap_fidelity": 0.03935214441184526,
-      "gap_fidelity_se": 0.000547123225283908,
-      "n_alternatives": 50809,
-      "n_sets": 14531,
-      "pointwise_mae": 0.027425609529018402,
-      "tie_tolerant_tau": 0.9250837898093874,
-      "top1_agreement": 0.9230610419103985,
-      "top1_regret": 0.007442942658144071
+      "band_placement": 0.015722606302223992,
+      "gap_fidelity": 0.04003604227061782,
+      "gap_fidelity_se": 0.0005419119660059096,
+      "n_alternatives": 51843,
+      "n_sets": 14831,
+      "pointwise_mae": 0.02788018248975277,
+      "tie_tolerant_tau": 0.923623265973297,
+      "top1_agreement": 0.9246847818758007,
+      "top1_regret": 0.007412837977891554
     }
   },
   "model_bytes": 2497355,
-  "model_sha256": "0b4c704e1f53b3175bafd88051b82eb22d9619d161d60022af44ea1ec436476a",
+  "model_sha256": "d63f8d4c6f90abcaac1136f2875cdc82dd410829488a3d05b7d110f0696a303b",
   "notes": "Concrete and facade systems; facade labels from language-model agents.",
-  "promoted_at": "2026-11-29T09:04:12.472200+00:00",
+  "promoted_at": "2026-11-30T08:40:12.025256+00:00",
   "registry_content_hash": "4793dae094f987c05abbbbf2d00722055f3d5f9d943917b7b85060522dcb1f86",
   "registry_version": "0.7.0",
-  "run": "baseline-20261129T085636Z",
-  "snapshot_hash": "8f23ade3565cc8203a5be2410f6e0289dd72f9aed1ee2d6ec9cd543c802c79b1",
+  "run": "baseline-20261130T082957Z",
+  "snapshot_hash": "d0951ce169f479f81bf4448df2a1415e74cd01da3367a9ff5546c86919ef0ae9",
   "split_key": "default"
 }
