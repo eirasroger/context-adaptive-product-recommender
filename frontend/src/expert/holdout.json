@@ -185,17 +185,17 @@
    }
   },
   "facade_system_holdout_e": {
-   "title": "Light polystyrene on brick",
-   "buildUp": "110 mm polystyrene · 115 mm brick",
+   "title": "Thin polystyrene on brick",
+   "buildUp": "60 mm polystyrene · 115 mm brick",
    "layers": [
     {
      "material": "render",
      "mm": 10,
-     "label": "Lightweight render"
+     "label": "Render"
     },
     {
      "material": "eps",
-     "mm": 110,
+     "mm": 60,
      "label": "Expanded polystyrene"
     },
     {
@@ -210,21 +210,21 @@
     }
    ],
    "values": {
-    "gwp": 39.083,
-    "wdp": 4.956,
-    "fwu": 0.116,
-    "circ_orig": 2.219,
-    "fu_recyc": 47.163,
-    "fu_incin": 0.949,
-    "fu_haz": 0.0,
-    "fu_inert": 51.888,
-    "surface_mass": 173.9,
-    "u_value": 0.299,
+    "gwp": 34.303,
+    "wdp": 3.947,
+    "fwu": 0.088,
+    "circ_orig": 1.694,
+    "fu_recyc": 43.646,
+    "fu_incin": 0.507,
+    "fu_haz": 0.014,
+    "fu_inert": 55.834,
+    "surface_mass": 176.394,
+    "u_value": 0.503,
     "acoustic_reduction": 42.438,
     "heat_capacity": 78.0,
     "fire_reaction": "b",
-    "thickness": 250,
-    "cost_product": 52.21,
+    "thickness": 200,
+    "cost_product": 48.21,
     "cost_labour": 52.83,
     "cost_maintenance": 48.55,
     "health": "h2"
