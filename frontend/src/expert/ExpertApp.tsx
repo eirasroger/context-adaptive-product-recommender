@@ -4,7 +4,6 @@ import { api, type Form, type FormCategory, type FormField, unwrap } from "../ap
 import { Tip, type TipContent } from "../components/Tip";
 import { unitText } from "../format";
 import {
-  faces,
   type Scenario,
   scenariosOf,
   setFromAddress,
@@ -216,10 +215,7 @@ function ScenarioScreen({ form, scenario, position, total, response, saveState, 
   const explain = (title: string, body: string) => (event: React.MouseEvent) =>
     setTip({ x: event.clientX, y: event.clientY, title, body });
   const explainProduct = (product: Shown) =>
-    explain(
-      `Product ${product.letter}, ${faces[scenario.category] ?? ""}`,
-      product.layers.map((l) => `${l.mm} mm ${l.label}`).join(" · "),
-    );
+    explain(`Product ${product.letter}`, product.layers.map((l) => `${l.mm} mm ${l.label}`).join(" · "));
 
   return (
     <div className="x-wrap">

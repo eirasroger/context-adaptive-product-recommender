@@ -518,10 +518,6 @@
    "hot_summer": "Warmest month at least 22 °C, as in most of southern Europe."
   }
  },
- "faces": {
-  "facade_system": "outside to inside",
-  "indoor_partition": "one face to the other"
- },
  "scenarios": [
   {
    "id": "validation_facade_system_01",

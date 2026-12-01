@@ -31,7 +31,6 @@ export const products = study.products as unknown as Record<string, Product>;
 export const shortlistOf = (scenario: Scenario): Shown[] =>
   scenario.products.map((id, i) => ({ letter: String.fromCharCode(65 + i), ...products[id]! }));
 export const situations = study.situations as Record<string, Record<string, string>>;
-export const faces = study.faces as Record<string, string>;
 export const scenarios = study.scenarios as Scenario[];
 
 export type StudySet = "validation" | "labelling";
