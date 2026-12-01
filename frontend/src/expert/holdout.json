@@ -1,0 +1,1217 @@
+{
+ "products": {
+  "facade_system_holdout_a": {
+   "title": "Polystyrene on clay block",
+   "buildUp": "110 mm polystyrene · 240 mm clay block",
+   "layers": [
+    {
+     "material": "render",
+     "mm": 10,
+     "label": "Render"
+    },
+    {
+     "material": "eps",
+     "mm": 110,
+     "label": "Expanded polystyrene"
+    },
+    {
+     "material": "clay_block",
+     "mm": 240,
+     "label": "Lightweight clay block"
+    },
+    {
+     "material": "plaster",
+     "mm": 15,
+     "label": "Gypsum plaster"
+    }
+   ],
+   "values": {
+    "gwp": 51.002,
+    "wdp": 4.915,
+    "fwu": 0.162,
+    "circ_orig": 0.08,
+    "fu_recyc": 84.721,
+    "fu_incin": 0.621,
+    "fu_haz": 0.0,
+    "fu_inert": 14.658,
+    "surface_mass": 265.5,
+    "u_value": 0.255,
+    "acoustic_reduction": 49.151,
+    "heat_capacity": 126.0,
+    "fire_reaction": "b",
+    "thickness": 375,
+    "cost_product": 58.68,
+    "cost_labour": 63.46,
+    "cost_maintenance": 55.45,
+    "health": "h2"
+   }
+  },
+  "facade_system_holdout_b": {
+   "title": "Thick polystyrene on concrete block",
+   "buildUp": "170 mm polystyrene · 200 mm concrete block",
+   "layers": [
+    {
+     "material": "render",
+     "mm": 10,
+     "label": "Render"
+    },
+    {
+     "material": "eps",
+     "mm": 170,
+     "label": "Expanded polystyrene"
+    },
+    {
+     "material": "concrete_block",
+     "mm": 200,
+     "label": "Lightweight concrete block"
+    },
+    {
+     "material": "plaster",
+     "mm": 15,
+     "label": "Gypsum plaster"
+    }
+   ],
+   "values": {
+    "gwp": 50.345,
+    "wdp": 13.441,
+    "fwu": 0.448,
+    "circ_orig": 1.877,
+    "fu_recyc": 83.778,
+    "fu_incin": 0.926,
+    "fu_haz": 0.0,
+    "fu_inert": 15.296,
+    "surface_mass": 255.9,
+    "u_value": 0.187,
+    "acoustic_reduction": 48.509,
+    "heat_capacity": 120.0,
+    "fire_reaction": "b",
+    "thickness": 395,
+    "cost_product": 68.93,
+    "cost_labour": 66.05,
+    "cost_maintenance": 57.45,
+    "health": "h2"
+   }
+  },
+  "facade_system_holdout_c": {
+   "title": "Stone wool on clay block",
+   "buildUp": "170 mm stone wool · 240 mm clay block",
+   "layers": [
+    {
+     "material": "render",
+     "mm": 10,
+     "label": "Render"
+    },
+    {
+     "material": "stone_wool",
+     "mm": 170,
+     "label": "Stone wool"
+    },
+    {
+     "material": "clay_block",
+     "mm": 240,
+     "label": "Lightweight clay block"
+    },
+    {
+     "material": "plaster",
+     "mm": 15,
+     "label": "Gypsum plaster"
+    }
+   ],
+   "values": {
+    "gwp": 70.064,
+    "wdp": 3.83,
+    "fwu": 0.152,
+    "circ_orig": 0.053,
+    "fu_recyc": 75.659,
+    "fu_incin": 0.0,
+    "fu_haz": 0.0,
+    "fu_inert": 24.341,
+    "surface_mass": 286.4,
+    "u_value": 0.176,
+    "acoustic_reduction": 53.151,
+    "heat_capacity": 126.0,
+    "fire_reaction": "a2",
+    "thickness": 435,
+    "cost_product": 152.88,
+    "cost_labour": 63.46,
+    "cost_maintenance": 53.6,
+    "health": "h2"
+   }
+  },
+  "facade_system_holdout_d": {
+   "title": "Wood fibre on brick",
+   "buildUp": "170 mm wood fibre · 115 mm brick",
+   "layers": [
+    {
+     "material": "render",
+     "mm": 10,
+     "label": "Render"
+    },
+    {
+     "material": "wood_fibre",
+     "mm": 170,
+     "label": "Wood fibre"
+    },
+    {
+     "material": "clay_brick",
+     "mm": 115,
+     "label": "Perforated clay brick"
+    },
+    {
+     "material": "plaster",
+     "mm": 15,
+     "label": "Gypsum plaster"
+    }
+   ],
+   "values": {
+    "gwp": -1.92,
+    "wdp": 2.781,
+    "fwu": 0.094,
+    "circ_orig": 1.373,
+    "fu_recyc": 37.628,
+    "fu_incin": 13.91,
+    "fu_haz": 0.0,
+    "fu_inert": 48.462,
+    "surface_mass": 204.6,
+    "u_value": 0.227,
+    "acoustic_reduction": 44.438,
+    "heat_capacity": 78.0,
+    "fire_reaction": "b",
+    "thickness": 310,
+    "cost_product": 98.37,
+    "cost_labour": 52.83,
+    "cost_maintenance": 61.1,
+    "health": "h2"
+   }
+  },
+  "facade_system_holdout_e": {
+   "title": "Light polystyrene on brick",
+   "buildUp": "110 mm polystyrene · 115 mm brick",
+   "layers": [
+    {
+     "material": "render",
+     "mm": 10,
+     "label": "Lightweight render"
+    },
+    {
+     "material": "eps",
+     "mm": 110,
+     "label": "Expanded polystyrene"
+    },
+    {
+     "material": "clay_brick",
+     "mm": 115,
+     "label": "Perforated clay brick"
+    },
+    {
+     "material": "plaster",
+     "mm": 15,
+     "label": "Gypsum plaster"
+    }
+   ],
+   "values": {
+    "gwp": 39.083,
+    "wdp": 4.956,
+    "fwu": 0.116,
+    "circ_orig": 2.219,
+    "fu_recyc": 47.163,
+    "fu_incin": 0.949,
+    "fu_haz": 0.0,
+    "fu_inert": 51.888,
+    "surface_mass": 173.9,
+    "u_value": 0.299,
+    "acoustic_reduction": 42.438,
+    "heat_capacity": 78.0,
+    "fire_reaction": "b",
+    "thickness": 250,
+    "cost_product": 52.21,
+    "cost_labour": 52.83,
+    "cost_maintenance": 48.55,
+    "health": "h2"
+   }
+  },
+  "indoor_partition_holdout_a": {
+   "title": "Plasterboard wall, single board",
+   "buildUp": "15 mm board each side · 48 mm studs, 40 mm wool",
+   "layers": [
+    {
+     "material": "plasterboard",
+     "mm": 15,
+     "label": "Standard plasterboard"
+    },
+    {
+     "material": "glass_wool",
+     "mm": 40,
+     "label": "Mineral wool"
+    },
+    {
+     "material": "air",
+     "mm": 8,
+     "label": "Air gap"
+    },
+    {
+     "material": "plasterboard",
+     "mm": 15,
+     "label": "Standard plasterboard"
+    }
+   ],
+   "values": {
+    "gwp": 11.07,
+    "wdp": 3.152,
+    "fwu": 0.071,
+    "circ_orig": 7.028,
+    "fu_recyc": 5.363,
+    "fu_incin": 0.0,
+    "fu_haz": 0.0,
+    "fu_inert": 94.637,
+    "surface_mass": 25.36,
+    "acoustic_reduction_pink": 42,
+    "u_value": 0.613,
+    "heat_capacity": 11.4,
+    "thickness": 78,
+    "fire_reaction": "a2",
+    "impact_resistance": "category_ii",
+    "cost_product": 24.1,
+    "cost_labour": 15.1,
+    "cost_maintenance": 10.0,
+    "health": "h2"
+   }
+  },
+  "indoor_partition_holdout_b": {
+   "title": "Plasterboard wall, double board",
+   "buildUp": "2 × 12.5 mm boards each side · 48 mm studs, 40 mm wool",
+   "layers": [
+    {
+     "material": "plasterboard",
+     "mm": 12.5,
+     "label": "Standard plasterboard"
+    },
+    {
+     "material": "plasterboard",
+     "mm": 12.5,
+     "label": "Standard plasterboard"
+    },
+    {
+     "material": "glass_wool",
+     "mm": 40,
+     "label": "Mineral wool"
+    },
+    {
+     "material": "air",
+     "mm": 8,
+     "label": "Air gap"
+    },
+    {
+     "material": "plasterboard",
+     "mm": 12.5,
+     "label": "Standard plasterboard"
+    },
+    {
+     "material": "plasterboard",
+     "mm": 12.5,
+     "label": "Standard plasterboard"
+    }
+   ],
+   "values": {
+    "gwp": 13.94,
+    "wdp": 4.444,
+    "fwu": 0.093,
+    "circ_orig": 6.156,
+    "fu_recyc": 3.455,
+    "fu_incin": 0.0,
+    "fu_haz": 0.0,
+    "fu_inert": 96.545,
+    "surface_mass": 39.36,
+    "acoustic_reduction_pink": 51,
+    "u_value": 0.584,
+    "heat_capacity": 18.4,
+    "thickness": 98,
+    "fire_reaction": "a2",
+    "impact_resistance": "category_iv",
+    "cost_product": 41.1,
+    "cost_labour": 19.2,
+    "cost_maintenance": 15.0,
+    "health": "h2"
+   }
+  },
+  "indoor_partition_holdout_c": {
+   "title": "Double-frame plasterboard wall",
+   "buildUp": "2 × 12.5 mm boards each side · two 48 mm frames, wool in both",
+   "layers": [
+    {
+     "material": "plasterboard",
+     "mm": 12.5,
+     "label": "Standard plasterboard"
+    },
+    {
+     "material": "plasterboard",
+     "mm": 12.5,
+     "label": "Standard plasterboard"
+    },
+    {
+     "material": "glass_wool",
+     "mm": 40,
+     "label": "Mineral wool"
+    },
+    {
+     "material": "air",
+     "mm": 8,
+     "label": "Air gap"
+    },
+    {
+     "material": "glass_wool",
+     "mm": 40,
+     "label": "Mineral wool"
+    },
+    {
+     "material": "air",
+     "mm": 8,
+     "label": "Air gap"
+    },
+    {
+     "material": "plasterboard",
+     "mm": 12.5,
+     "label": "Standard plasterboard"
+    },
+    {
+     "material": "plasterboard",
+     "mm": 12.5,
+     "label": "Standard plasterboard"
+    }
+   ],
+   "values": {
+    "gwp": 19.051,
+    "wdp": 4.87,
+    "fwu": 0.116,
+    "circ_orig": 6.948,
+    "fu_recyc": 6.489,
+    "fu_incin": 0.0,
+    "fu_haz": 0.0,
+    "fu_inert": 93.511,
+    "surface_mass": 41.92,
+    "acoustic_reduction_pink": 59,
+    "u_value": 0.338,
+    "heat_capacity": 18.4,
+    "thickness": 146,
+    "fire_reaction": "a2",
+    "impact_resistance": "category_iv",
+    "cost_product": 53.7,
+    "cost_labour": 19.2,
+    "cost_maintenance": 18.0,
+    "health": "h2"
+   }
+  },
+  "indoor_partition_holdout_d": {
+   "title": "Plastered hollow brick wall",
+   "buildUp": "70 mm hollow brick · 15 mm plaster each side",
+   "layers": [
+    {
+     "material": "plaster",
+     "mm": 15,
+     "label": "Gypsum plaster"
+    },
+    {
+     "material": "clay_brick",
+     "mm": 70,
+     "label": "Double hollow clay brick"
+    },
+    {
+     "material": "plaster",
+     "mm": 15,
+     "label": "Gypsum plaster"
+    }
+   ],
+   "values": {
+    "gwp": 17.642,
+    "wdp": 2.054,
+    "fwu": 0.046,
+    "circ_orig": 1.315,
+    "fu_recyc": 56.857,
+    "fu_incin": 0.0,
+    "fu_haz": 0.0,
+    "fu_inert": 43.143,
+    "surface_mass": 109.0,
+    "acoustic_reduction_pink": 38.821,
+    "u_value": 2.116,
+    "heat_capacity": 47.0,
+    "thickness": 100,
+    "fire_reaction": "a1",
+    "impact_resistance": "category_iii",
+    "cost_product": 14.2,
+    "cost_labour": 29.3,
+    "cost_maintenance": 20.1,
+    "health": "h2"
+   }
+  },
+  "indoor_partition_holdout_e": {
+   "title": "Double brick wall on elastic bands",
+   "buildUp": "two 70 mm hollow brick leaves · 40 mm wool between",
+   "layers": [
+    {
+     "material": "plaster",
+     "mm": 15,
+     "label": "Gypsum plaster"
+    },
+    {
+     "material": "clay_brick",
+     "mm": 70,
+     "label": "Double hollow clay brick"
+    },
+    {
+     "material": "glass_wool",
+     "mm": 40,
+     "label": "Mineral wool"
+    },
+    {
+     "material": "clay_brick",
+     "mm": 70,
+     "label": "Double hollow clay brick"
+    },
+    {
+     "material": "plaster",
+     "mm": 15,
+     "label": "Gypsum plaster"
+    }
+   ],
+   "values": {
+    "gwp": 34.55,
+    "wdp": 2.944,
+    "fwu": 0.071,
+    "circ_orig": 1.859,
+    "fu_recyc": 48.132,
+    "fu_incin": 0.0,
+    "fu_haz": 0.0,
+    "fu_inert": 51.868,
+    "surface_mass": 186.1,
+    "acoustic_reduction_pink": 56.346,
+    "u_value": 0.584,
+    "heat_capacity": 47.0,
+    "thickness": 210,
+    "fire_reaction": "a1",
+    "impact_resistance": "category_iii",
+    "cost_product": 28.2,
+    "cost_labour": 46.0,
+    "cost_maintenance": 22.1,
+    "health": "h2"
+   }
+  }
+ },
+ "situations": {
+  "facade_system": {
+   "new_build_mild": "A new residential building in a temperate climate: moderate outdoor noise, low fire and seismic risk, facade up to 18 m, room for the wall to grow outwards.",
+   "thermal_insulation": "Coldest month below 0 °C, long heating seasons.",
+   "hot_summer": "Warmest month at least 22 °C, as in most of southern Europe.",
+   "acoustic_insulation": "The facade faces a main road, a railway or an airport approach (Lden of 65 dB or more).",
+   "wildfire_edge": "Within 100 m of forest or shrubland, in a region of high fire danger.",
+   "seismic": "Reference peak ground acceleration of 0.1 g or more.",
+   "high_rise": "The top of the facade is more than 18 m above the ground.",
+   "no_room_outwards": "The outer face of the wall is fixed, so any extra thickness is taken from the rooms."
+  },
+  "indoor_partition": {
+   "partition_within_home": "A wall between two heated rooms of one home, in a new building in a temperate climate.",
+   "unit_separation": "The wall separates two different units, such as two dwellings, classrooms or hotel rooms.",
+   "noisy_neighbour": "A car park, shop, bar, gym, workshop or plant room is on the other side.",
+   "unheated_neighbour": "A garage, unheated stair or store is on the other side.",
+   "heavy_use": "Rooms in hard use: school or hospital corridors, sports halls, workshops.",
+   "limited_support": "The floor has little spare capacity: old timber, a light frame or a refurbishment.",
+   "seismic": "Reference peak ground acceleration of 0.1 g or more.",
+   "hot_summer": "Warmest month at least 22 °C, as in most of southern Europe."
+  }
+ },
+ "faces": {
+  "facade_system": "outside to inside",
+  "indoor_partition": "one face to the other"
+ },
+ "scenarios": [
+  {
+   "id": "validation_facade_system_01",
+   "category": "facade_system",
+   "products": [
+    "facade_system_holdout_a",
+    "facade_system_holdout_b",
+    "facade_system_holdout_c",
+    "facade_system_holdout_d",
+    "facade_system_holdout_e"
+   ],
+   "contexts": [],
+   "stakeholder": "balanced_optimizer",
+   "hidden": {}
+  },
+  {
+   "id": "validation_facade_system_02",
+   "category": "facade_system",
+   "products": [
+    "facade_system_holdout_a",
+    "facade_system_holdout_b",
+    "facade_system_holdout_c",
+    "facade_system_holdout_d",
+    "facade_system_holdout_e"
+   ],
+   "contexts": [],
+   "stakeholder": "sustainability_maximalist",
+   "hidden": {}
+  },
+  {
+   "id": "validation_facade_system_03",
+   "category": "facade_system",
+   "products": [
+    "facade_system_holdout_a",
+    "facade_system_holdout_b",
+    "facade_system_holdout_c",
+    "facade_system_holdout_d",
+    "facade_system_holdout_e"
+   ],
+   "contexts": [],
+   "stakeholder": "cost_conscious_developer",
+   "hidden": {}
+  },
+  {
+   "id": "validation_facade_system_04",
+   "category": "facade_system",
+   "products": [
+    "facade_system_holdout_a",
+    "facade_system_holdout_b",
+    "facade_system_holdout_c",
+    "facade_system_holdout_d",
+    "facade_system_holdout_e"
+   ],
+   "contexts": [],
+   "stakeholder": "occupant_comfort_focused",
+   "hidden": {}
+  },
+  {
+   "id": "validation_facade_system_05",
+   "category": "facade_system",
+   "products": [
+    "facade_system_holdout_a",
+    "facade_system_holdout_b",
+    "facade_system_holdout_c",
+    "facade_system_holdout_d",
+    "facade_system_holdout_e"
+   ],
+   "contexts": [],
+   "stakeholder": "health_safety_focused",
+   "hidden": {}
+  },
+  {
+   "id": "validation_facade_system_06",
+   "category": "facade_system",
+   "products": [
+    "facade_system_holdout_a",
+    "facade_system_holdout_b",
+    "facade_system_holdout_c",
+    "facade_system_holdout_d",
+    "facade_system_holdout_e"
+   ],
+   "contexts": [],
+   "stakeholder": "circular_economy_advocate",
+   "hidden": {}
+  },
+  {
+   "id": "validation_facade_system_07",
+   "category": "facade_system",
+   "products": [
+    "facade_system_holdout_a",
+    "facade_system_holdout_b",
+    "facade_system_holdout_c",
+    "facade_system_holdout_d",
+    "facade_system_holdout_e"
+   ],
+   "contexts": [],
+   "stakeholder": "regulatory_aligned_builder",
+   "hidden": {}
+  },
+  {
+   "id": "validation_facade_system_08",
+   "category": "facade_system",
+   "products": [
+    "facade_system_holdout_a",
+    "facade_system_holdout_b",
+    "facade_system_holdout_c",
+    "facade_system_holdout_d",
+    "facade_system_holdout_e"
+   ],
+   "contexts": [],
+   "stakeholder": "pragmatic_contractor",
+   "hidden": {}
+  },
+  {
+   "id": "validation_facade_system_09",
+   "category": "facade_system",
+   "products": [
+    "facade_system_holdout_a",
+    "facade_system_holdout_b",
+    "facade_system_holdout_c",
+    "facade_system_holdout_d",
+    "facade_system_holdout_e"
+   ],
+   "contexts": [
+    "thermal_insulation"
+   ],
+   "stakeholder": "balanced_optimizer",
+   "hidden": {}
+  },
+  {
+   "id": "validation_facade_system_10",
+   "category": "facade_system",
+   "products": [
+    "facade_system_holdout_a",
+    "facade_system_holdout_b",
+    "facade_system_holdout_c",
+    "facade_system_holdout_d",
+    "facade_system_holdout_e"
+   ],
+   "contexts": [
+    "hot_summer"
+   ],
+   "stakeholder": "balanced_optimizer",
+   "hidden": {}
+  },
+  {
+   "id": "validation_facade_system_11",
+   "category": "facade_system",
+   "products": [
+    "facade_system_holdout_a",
+    "facade_system_holdout_b",
+    "facade_system_holdout_c",
+    "facade_system_holdout_d",
+    "facade_system_holdout_e"
+   ],
+   "contexts": [
+    "acoustic_insulation"
+   ],
+   "stakeholder": "balanced_optimizer",
+   "hidden": {}
+  },
+  {
+   "id": "validation_facade_system_12",
+   "category": "facade_system",
+   "products": [
+    "facade_system_holdout_a",
+    "facade_system_holdout_b",
+    "facade_system_holdout_c",
+    "facade_system_holdout_d",
+    "facade_system_holdout_e"
+   ],
+   "contexts": [
+    "wildfire_edge"
+   ],
+   "stakeholder": "balanced_optimizer",
+   "hidden": {}
+  },
+  {
+   "id": "validation_facade_system_13",
+   "category": "facade_system",
+   "products": [
+    "facade_system_holdout_a",
+    "facade_system_holdout_b",
+    "facade_system_holdout_c",
+    "facade_system_holdout_d",
+    "facade_system_holdout_e"
+   ],
+   "contexts": [
+    "seismic"
+   ],
+   "stakeholder": "balanced_optimizer",
+   "hidden": {}
+  },
+  {
+   "id": "validation_facade_system_14",
+   "category": "facade_system",
+   "products": [
+    "facade_system_holdout_a",
+    "facade_system_holdout_b",
+    "facade_system_holdout_c",
+    "facade_system_holdout_d",
+    "facade_system_holdout_e"
+   ],
+   "contexts": [
+    "high_rise"
+   ],
+   "stakeholder": "balanced_optimizer",
+   "hidden": {}
+  },
+  {
+   "id": "validation_facade_system_15",
+   "category": "facade_system",
+   "products": [
+    "facade_system_holdout_a",
+    "facade_system_holdout_b",
+    "facade_system_holdout_c",
+    "facade_system_holdout_d",
+    "facade_system_holdout_e"
+   ],
+   "contexts": [
+    "no_room_outwards"
+   ],
+   "stakeholder": "balanced_optimizer",
+   "hidden": {}
+  },
+  {
+   "id": "validation_facade_system_16",
+   "category": "facade_system",
+   "products": [
+    "facade_system_holdout_a",
+    "facade_system_holdout_b",
+    "facade_system_holdout_c",
+    "facade_system_holdout_d",
+    "facade_system_holdout_e"
+   ],
+   "contexts": [
+    "thermal_insulation",
+    "acoustic_insulation"
+   ],
+   "stakeholder": "balanced_optimizer",
+   "hidden": {}
+  },
+  {
+   "id": "validation_facade_system_17",
+   "category": "facade_system",
+   "products": [
+    "facade_system_holdout_a",
+    "facade_system_holdout_b",
+    "facade_system_holdout_c",
+    "facade_system_holdout_d",
+    "facade_system_holdout_e"
+   ],
+   "contexts": [
+    "hot_summer",
+    "seismic"
+   ],
+   "stakeholder": "balanced_optimizer",
+   "hidden": {}
+  },
+  {
+   "id": "validation_facade_system_18",
+   "category": "facade_system",
+   "products": [
+    "facade_system_holdout_a",
+    "facade_system_holdout_b",
+    "facade_system_holdout_c",
+    "facade_system_holdout_d",
+    "facade_system_holdout_e"
+   ],
+   "contexts": [
+    "high_rise",
+    "wildfire_edge"
+   ],
+   "stakeholder": "balanced_optimizer",
+   "hidden": {}
+  },
+  {
+   "id": "validation_facade_system_19",
+   "category": "facade_system",
+   "products": [
+    "facade_system_holdout_a",
+    "facade_system_holdout_b",
+    "facade_system_holdout_c",
+    "facade_system_holdout_d",
+    "facade_system_holdout_e"
+   ],
+   "contexts": [
+    "thermal_insulation"
+   ],
+   "stakeholder": "sustainability_maximalist",
+   "hidden": {}
+  },
+  {
+   "id": "validation_facade_system_20",
+   "category": "facade_system",
+   "products": [
+    "facade_system_holdout_a",
+    "facade_system_holdout_b",
+    "facade_system_holdout_c",
+    "facade_system_holdout_d",
+    "facade_system_holdout_e"
+   ],
+   "contexts": [
+    "acoustic_insulation"
+   ],
+   "stakeholder": "cost_conscious_developer",
+   "hidden": {}
+  },
+  {
+   "id": "validation_facade_system_21",
+   "category": "facade_system",
+   "products": [
+    "facade_system_holdout_a",
+    "facade_system_holdout_b",
+    "facade_system_holdout_c",
+    "facade_system_holdout_d",
+    "facade_system_holdout_e"
+   ],
+   "contexts": [
+    "acoustic_insulation"
+   ],
+   "stakeholder": "balanced_optimizer",
+   "hidden": {
+    "C": [
+     "acoustic_reduction"
+    ]
+   }
+  },
+  {
+   "id": "validation_facade_system_22",
+   "category": "facade_system",
+   "products": [
+    "facade_system_holdout_a",
+    "facade_system_holdout_b",
+    "facade_system_holdout_c",
+    "facade_system_holdout_d",
+    "facade_system_holdout_e"
+   ],
+   "contexts": [],
+   "stakeholder": "sustainability_maximalist",
+   "hidden": {
+    "D": [
+     "gwp"
+    ]
+   }
+  },
+  {
+   "id": "validation_indoor_partition_01",
+   "category": "indoor_partition",
+   "products": [
+    "indoor_partition_holdout_a",
+    "indoor_partition_holdout_b",
+    "indoor_partition_holdout_c",
+    "indoor_partition_holdout_d",
+    "indoor_partition_holdout_e"
+   ],
+   "contexts": [],
+   "stakeholder": "balanced_optimizer",
+   "hidden": {}
+  },
+  {
+   "id": "validation_indoor_partition_02",
+   "category": "indoor_partition",
+   "products": [
+    "indoor_partition_holdout_a",
+    "indoor_partition_holdout_b",
+    "indoor_partition_holdout_c",
+    "indoor_partition_holdout_d",
+    "indoor_partition_holdout_e"
+   ],
+   "contexts": [],
+   "stakeholder": "sustainability_maximalist",
+   "hidden": {}
+  },
+  {
+   "id": "validation_indoor_partition_03",
+   "category": "indoor_partition",
+   "products": [
+    "indoor_partition_holdout_a",
+    "indoor_partition_holdout_b",
+    "indoor_partition_holdout_c",
+    "indoor_partition_holdout_d",
+    "indoor_partition_holdout_e"
+   ],
+   "contexts": [],
+   "stakeholder": "cost_conscious_developer",
+   "hidden": {}
+  },
+  {
+   "id": "validation_indoor_partition_04",
+   "category": "indoor_partition",
+   "products": [
+    "indoor_partition_holdout_a",
+    "indoor_partition_holdout_b",
+    "indoor_partition_holdout_c",
+    "indoor_partition_holdout_d",
+    "indoor_partition_holdout_e"
+   ],
+   "contexts": [],
+   "stakeholder": "occupant_comfort_focused",
+   "hidden": {}
+  },
+  {
+   "id": "validation_indoor_partition_05",
+   "category": "indoor_partition",
+   "products": [
+    "indoor_partition_holdout_a",
+    "indoor_partition_holdout_b",
+    "indoor_partition_holdout_c",
+    "indoor_partition_holdout_d",
+    "indoor_partition_holdout_e"
+   ],
+   "contexts": [],
+   "stakeholder": "health_safety_focused",
+   "hidden": {}
+  },
+  {
+   "id": "validation_indoor_partition_06",
+   "category": "indoor_partition",
+   "products": [
+    "indoor_partition_holdout_a",
+    "indoor_partition_holdout_b",
+    "indoor_partition_holdout_c",
+    "indoor_partition_holdout_d",
+    "indoor_partition_holdout_e"
+   ],
+   "contexts": [],
+   "stakeholder": "circular_economy_advocate",
+   "hidden": {}
+  },
+  {
+   "id": "validation_indoor_partition_07",
+   "category": "indoor_partition",
+   "products": [
+    "indoor_partition_holdout_a",
+    "indoor_partition_holdout_b",
+    "indoor_partition_holdout_c",
+    "indoor_partition_holdout_d",
+    "indoor_partition_holdout_e"
+   ],
+   "contexts": [],
+   "stakeholder": "regulatory_aligned_builder",
+   "hidden": {}
+  },
+  {
+   "id": "validation_indoor_partition_08",
+   "category": "indoor_partition",
+   "products": [
+    "indoor_partition_holdout_a",
+    "indoor_partition_holdout_b",
+    "indoor_partition_holdout_c",
+    "indoor_partition_holdout_d",
+    "indoor_partition_holdout_e"
+   ],
+   "contexts": [],
+   "stakeholder": "pragmatic_contractor",
+   "hidden": {}
+  },
+  {
+   "id": "validation_indoor_partition_09",
+   "category": "indoor_partition",
+   "products": [
+    "indoor_partition_holdout_a",
+    "indoor_partition_holdout_b",
+    "indoor_partition_holdout_c",
+    "indoor_partition_holdout_d",
+    "indoor_partition_holdout_e"
+   ],
+   "contexts": [
+    "unit_separation"
+   ],
+   "stakeholder": "balanced_optimizer",
+   "hidden": {}
+  },
+  {
+   "id": "validation_indoor_partition_10",
+   "category": "indoor_partition",
+   "products": [
+    "indoor_partition_holdout_a",
+    "indoor_partition_holdout_b",
+    "indoor_partition_holdout_c",
+    "indoor_partition_holdout_d",
+    "indoor_partition_holdout_e"
+   ],
+   "contexts": [
+    "noisy_neighbour"
+   ],
+   "stakeholder": "balanced_optimizer",
+   "hidden": {}
+  },
+  {
+   "id": "validation_indoor_partition_11",
+   "category": "indoor_partition",
+   "products": [
+    "indoor_partition_holdout_a",
+    "indoor_partition_holdout_b",
+    "indoor_partition_holdout_c",
+    "indoor_partition_holdout_d",
+    "indoor_partition_holdout_e"
+   ],
+   "contexts": [
+    "unheated_neighbour"
+   ],
+   "stakeholder": "balanced_optimizer",
+   "hidden": {}
+  },
+  {
+   "id": "validation_indoor_partition_12",
+   "category": "indoor_partition",
+   "products": [
+    "indoor_partition_holdout_a",
+    "indoor_partition_holdout_b",
+    "indoor_partition_holdout_c",
+    "indoor_partition_holdout_d",
+    "indoor_partition_holdout_e"
+   ],
+   "contexts": [
+    "heavy_use"
+   ],
+   "stakeholder": "balanced_optimizer",
+   "hidden": {}
+  },
+  {
+   "id": "validation_indoor_partition_13",
+   "category": "indoor_partition",
+   "products": [
+    "indoor_partition_holdout_a",
+    "indoor_partition_holdout_b",
+    "indoor_partition_holdout_c",
+    "indoor_partition_holdout_d",
+    "indoor_partition_holdout_e"
+   ],
+   "contexts": [
+    "limited_support"
+   ],
+   "stakeholder": "balanced_optimizer",
+   "hidden": {}
+  },
+  {
+   "id": "validation_indoor_partition_14",
+   "category": "indoor_partition",
+   "products": [
+    "indoor_partition_holdout_a",
+    "indoor_partition_holdout_b",
+    "indoor_partition_holdout_c",
+    "indoor_partition_holdout_d",
+    "indoor_partition_holdout_e"
+   ],
+   "contexts": [
+    "seismic"
+   ],
+   "stakeholder": "balanced_optimizer",
+   "hidden": {}
+  },
+  {
+   "id": "validation_indoor_partition_15",
+   "category": "indoor_partition",
+   "products": [
+    "indoor_partition_holdout_a",
+    "indoor_partition_holdout_b",
+    "indoor_partition_holdout_c",
+    "indoor_partition_holdout_d",
+    "indoor_partition_holdout_e"
+   ],
+   "contexts": [
+    "hot_summer"
+   ],
+   "stakeholder": "balanced_optimizer",
+   "hidden": {}
+  },
+  {
+   "id": "validation_indoor_partition_16",
+   "category": "indoor_partition",
+   "products": [
+    "indoor_partition_holdout_a",
+    "indoor_partition_holdout_b",
+    "indoor_partition_holdout_c",
+    "indoor_partition_holdout_d",
+    "indoor_partition_holdout_e"
+   ],
+   "contexts": [
+    "unit_separation",
+    "seismic"
+   ],
+   "stakeholder": "balanced_optimizer",
+   "hidden": {}
+  },
+  {
+   "id": "validation_indoor_partition_17",
+   "category": "indoor_partition",
+   "products": [
+    "indoor_partition_holdout_a",
+    "indoor_partition_holdout_b",
+    "indoor_partition_holdout_c",
+    "indoor_partition_holdout_d",
+    "indoor_partition_holdout_e"
+   ],
+   "contexts": [
+    "noisy_neighbour",
+    "heavy_use"
+   ],
+   "stakeholder": "balanced_optimizer",
+   "hidden": {}
+  },
+  {
+   "id": "validation_indoor_partition_18",
+   "category": "indoor_partition",
+   "products": [
+    "indoor_partition_holdout_a",
+    "indoor_partition_holdout_b",
+    "indoor_partition_holdout_c",
+    "indoor_partition_holdout_d",
+    "indoor_partition_holdout_e"
+   ],
+   "contexts": [
+    "hot_summer",
+    "limited_support"
+   ],
+   "stakeholder": "balanced_optimizer",
+   "hidden": {}
+  },
+  {
+   "id": "validation_indoor_partition_19",
+   "category": "indoor_partition",
+   "products": [
+    "indoor_partition_holdout_a",
+    "indoor_partition_holdout_b",
+    "indoor_partition_holdout_c",
+    "indoor_partition_holdout_d",
+    "indoor_partition_holdout_e"
+   ],
+   "contexts": [
+    "unit_separation"
+   ],
+   "stakeholder": "cost_conscious_developer",
+   "hidden": {}
+  },
+  {
+   "id": "validation_indoor_partition_20",
+   "category": "indoor_partition",
+   "products": [
+    "indoor_partition_holdout_a",
+    "indoor_partition_holdout_b",
+    "indoor_partition_holdout_c",
+    "indoor_partition_holdout_d",
+    "indoor_partition_holdout_e"
+   ],
+   "contexts": [
+    "heavy_use"
+   ],
+   "stakeholder": "pragmatic_contractor",
+   "hidden": {}
+  },
+  {
+   "id": "validation_indoor_partition_21",
+   "category": "indoor_partition",
+   "products": [
+    "indoor_partition_holdout_a",
+    "indoor_partition_holdout_b",
+    "indoor_partition_holdout_c",
+    "indoor_partition_holdout_d",
+    "indoor_partition_holdout_e"
+   ],
+   "contexts": [
+    "unit_separation"
+   ],
+   "stakeholder": "balanced_optimizer",
+   "hidden": {
+    "C": [
+     "acoustic_reduction_pink"
+    ]
+   }
+  },
+  {
+   "id": "validation_indoor_partition_22",
+   "category": "indoor_partition",
+   "products": [
+    "indoor_partition_holdout_a",
+    "indoor_partition_holdout_b",
+    "indoor_partition_holdout_c",
+    "indoor_partition_holdout_d",
+    "indoor_partition_holdout_e"
+   ],
+   "contexts": [],
+   "stakeholder": "sustainability_maximalist",
+   "hidden": {
+    "A": [
+     "gwp"
+    ]
+   }
+  }
+ ]
+}

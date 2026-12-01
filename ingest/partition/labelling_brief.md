@@ -30,7 +30,7 @@ Values are per square metre of finished partition. A null means unknown; a 0 is 
   - fu_inert (%): sent to inert landfill. Lower is better.
   - fu_haz (%): hazardous waste. Lower is strongly better; above 1 % is a clear drawback, and most walls sit under 0.1 %.
 
-## Cost (currency per m², lower is better)
+## Cost (€ per m², lower is better)
 
 - cost_product (materials, typical 17 to 80), cost_labour (installation and removal, typical 18 to 100), cost_maintenance (upkeep over 50 years, typical 7 to 40). Their sum is the life-cycle cost; differences under about 5% of it are negligible. Prices come from several European markets, so similar walls can differ by up to a factor of two: judge the numbers as given.
 

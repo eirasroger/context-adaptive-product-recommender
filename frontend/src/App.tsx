@@ -419,6 +419,8 @@ function Footer({ form }: { form: Form }) {
         {(form.snapshot ?? "").slice(0, 12) || "unknown"}
       </span>
       <span className="spacer" />
+      <a href="/expert.html?set=validation">Expert validation</a>
+      <a href="/expert.html?set=labelling">Expert labelling</a>
       <a href="https://doi.org/10.1016/j.spc.2026.06.011" target="_blank" rel="noreferrer">
         Paper
       </a>

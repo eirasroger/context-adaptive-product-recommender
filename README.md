@@ -68,7 +68,7 @@ experts.
 
 <!-- results:start -->
 The model in `serve/release/` comes from run `baseline-20261130T223440Z` and
-carries registry 0.7.0. On its test shortlists:
+carries registry 0.7.2. On its test shortlists:
 
 | Test shortlists | Count | Gap fidelity | Pointwise MAE | Band placement | Top-1 agreement | Tie-tolerant rank correlation |
 |---|---|---|---|---|---|---|

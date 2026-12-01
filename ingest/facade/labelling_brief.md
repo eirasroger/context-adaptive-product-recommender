@@ -35,7 +35,7 @@ Every value is per square metre of installed facade. A null means unknown. A 0 i
   - fu_inert (%): inert landfill. Lower is better.
   - fu_haz (%): hazardous waste. Much lower is strongly better; ideally 0. Any value above 1% is a clear drawback.
 
-## Life-cycle cost (lower is better), currency per m²
+## Life-cycle cost (lower is better), € per m²
 
 - cost_product: purchase cost of the system. Typical 40 to 230.
 - cost_labour: installation and removal. Typical 15 to 100. Prefabricated systems are low; site-built walls are high.

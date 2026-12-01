@@ -64,7 +64,7 @@ indicator:
       context-specific effect rather than a property of the indicator.
 
   - key: fu_recyc
-    display_name: Recovered at end of life
+    display_name: Recovered at end of life (recycling)
     family_key: circularity
     value_type: continuous
     unit: "%"
@@ -111,7 +111,7 @@ indicator:
     display_name: Product cost
     family_key: cost
     value_type: continuous
-    unit: currency per functional unit
+    unit: € per functional unit
     default_direction: -1
     definition_text: >-
       Purchase cost of the product itself, excluding installation and
@@ -121,7 +121,7 @@ indicator:
     display_name: Workforce cost
     family_key: cost
     value_type: continuous
-    unit: currency per functional unit
+    unit: € per functional unit
     default_direction: -1
     definition_text: >-
       Installation, handling and end-of-life removal cost. Lower is better.
@@ -132,7 +132,7 @@ indicator:
     display_name: Maintenance cost
     family_key: cost
     value_type: continuous
-    unit: currency per functional unit
+    unit: € per functional unit
     default_direction: -1
     definition_text: >-
       Maintenance and repair cost accrued over the reference service life.
@@ -143,7 +143,7 @@ indicator:
     display_name: Total life-cycle cost
     family_key: cost
     value_type: continuous
-    unit: currency per functional unit
+    unit: € per functional unit
     default_direction: -1
     is_derived: true
     derivation:

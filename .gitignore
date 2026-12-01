@@ -107,3 +107,4 @@ CLAUDE.md
 node_modules/
 frontend/src/api/schema.d.ts
 data/partition/
+data/expert/

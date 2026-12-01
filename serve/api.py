@@ -20,6 +20,7 @@ from pydantic import BaseModel
 
 from core.registry import Registry
 from serve import limits, partners, release
+from serve.caching import FrontendCaching
 from serve.engine import ServedModel
 from serve.explore import analysis
 from serve.shortlist import ShortlistRequest, resolve
@@ -249,6 +250,10 @@ def create_app(
 
     api.include_router(build_router(_service, metered=metered))
 
+    from serve import study
+
+    api.include_router(study.build_router(study.store_from_env()))
+
     @api.get("/{path:path}", include_in_schema=False)
     def unknown(path: str) -> None:
         """Keeps the frontend's fallback page off /api."""
@@ -258,5 +263,6 @@ def create_app(
 
     if frontend is not None:
         app.frontend("/", directory=frontend, fallback="index.html", check_dir=True)
+        app.add_middleware(FrontendCaching)
 
     return app

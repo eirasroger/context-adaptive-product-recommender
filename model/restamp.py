@@ -15,6 +15,7 @@ PROSE_COLUMNS = frozenset(
     {
         "display_name",
         "definition_text",
+        "unit",
         "domain_scope_text",
         "nominal_justification",
         "control_note",

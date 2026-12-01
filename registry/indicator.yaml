@@ -63,7 +63,7 @@ indicator:
   display_name: Workforce cost
   family_key: cost
   value_type: continuous
-  unit: currency per functional unit
+  unit: € per functional unit
   definition_text: Installation, handling and end-of-life removal cost. Lower is better. Separated from purchase cost because a cheaper product that is slower to install is a different proposition from one that is simply expensive.
   default_direction: -1
   nominal_justification: null
@@ -73,7 +73,7 @@ indicator:
   display_name: Maintenance cost
   family_key: cost
   value_type: continuous
-  unit: currency per functional unit
+  unit: € per functional unit
   definition_text: Maintenance and repair cost accrued over the reference service life. Lower is better. Sensitive to the declared service life, so it is only comparable within one functional unit.
   default_direction: -1
   nominal_justification: null
@@ -83,7 +83,7 @@ indicator:
   display_name: Product cost
   family_key: cost
   value_type: continuous
-  unit: currency per functional unit
+  unit: € per functional unit
   definition_text: Purchase cost of the product itself, excluding installation and maintenance. Lower is better.
   default_direction: -1
   nominal_justification: null
@@ -93,7 +93,7 @@ indicator:
   display_name: Total life-cycle cost
   family_key: cost
   value_type: continuous
-  unit: currency per functional unit
+  unit: € per functional unit
   definition_text: Sum of product, workforce and maintenance cost. Derived rather than authored, and carried alongside its components rather than replacing them, so that a decision-maker who cares specifically about maintenance can be distinguished from one who only cares about the total.
   default_direction: -1
   nominal_justification: null
@@ -160,7 +160,7 @@ indicator:
   is_derived: 0
   is_active: 1
 - key: fu_recyc
-  display_name: Recovered at end of life
+  display_name: Recovered at end of life (recycling)
   family_key: circularity
   value_type: continuous
   unit: '%'
