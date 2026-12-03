@@ -1,5 +1,3 @@
-import { useState } from "react";
-
 import type { FormCategory } from "../api/client";
 import { baselineOf, switchable, toggle } from "../contexts";
 import { stagger } from "../format";
@@ -17,16 +15,11 @@ const Tick = () => (
 );
 
 export function ContextPicker({ category, contexts, onContexts }: Props) {
-  const [baselineOn, setBaselineOn] = useState(contexts.length === 0);
+  const baselineOn = contexts.length === 0;
   const baseline = baselineOf(category);
   const chosen = category.contexts.filter((c) => contexts.includes(c.key));
   const full = contexts.length >= category.max_contexts;
   let index = 1;
-
-  const switchBaseline = () => {
-    if (!baselineOn) onContexts([]);
-    setBaselineOn(!baselineOn);
-  };
 
   return (
     <>
@@ -38,7 +31,7 @@ export function ContextPicker({ category, contexts, onContexts }: Props) {
             style={stagger(0)}
             title={baseline?.definition}
             aria-pressed={baselineOn}
-            onClick={switchBaseline}
+            onClick={() => onContexts([])}
           >
             <Tick />
             Baseline
@@ -59,7 +52,7 @@ export function ContextPicker({ category, contexts, onContexts }: Props) {
                     style={stagger(index++)}
                     title={c.definition}
                     aria-pressed={on}
-                    disabled={baselineOn || (!on && full)}
+                    disabled={!on && full}
                     onClick={() => onContexts(toggle(contexts, c.key, category.max_contexts))}
                   >
                     <Tick />
