@@ -11,6 +11,7 @@ import {
   shortlistOf,
   situations,
   type StudySet,
+  typical,
   type Value,
 } from "./content";
 import { forget, remember, rememberedSession } from "./session";
@@ -37,9 +38,45 @@ function formatValue(field: FormField, value: Value | undefined) {
   return new Intl.NumberFormat("en-GB", { minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(number);
 }
 
+const COST_FAMILY = "cost";
+
+const directionWords: Record<number, string> = { [-1]: "lower is better", 1: "higher is better", 0: "depends on the situation" };
+
+/** What a value of this indicator usually is, and which way is better. */
+function scaleNote(category: FormCategory, field: FormField) {
+  if (field.levels.length > 0) {
+    return `${field.levels[0]!.display_name} (worst) to ${field.levels.at(-1)!.display_name} (best)`;
+  }
+  const range = typical[category.key]?.[field.key];
+  const words = directionWords[field.direction] ?? "";
+  return range ? `Typical ${formatValue(field, range[0])} to ${formatValue(field, range[1])}, ${words}` : words;
+}
+
+function atypical(category: FormCategory, field: FormField, value: Value | undefined) {
+  const range = typical[category.key]?.[field.key];
+  if (!range || typeof value !== "number") return null;
+  return value < range[0] ? "below typical" : value > range[1] ? "above typical" : null;
+}
+
+/** The fields experts see: the cost components become one total, which the page data carries as cost_total. */
+function shownFields(category: FormCategory): FormField[] {
+  const costs = category.fields.filter((field) => field.family === COST_FAMILY);
+  if (costs.length === 0) return category.fields;
+  const total: FormField = {
+    ...costs[0]!,
+    key: "cost_total",
+    display_name: "Total cost",
+    definition: "Product, labour and maintenance cost over the service life.",
+    range: null,
+  };
+  const first = category.fields.indexOf(costs[0]!);
+  const others = category.fields.filter((field) => field.family !== COST_FAMILY);
+  return [...others.slice(0, first), total, ...others.slice(first)];
+}
+
 function familyGroups(category: FormCategory) {
   const groups = new Map<string, FormField[]>();
-  for (const field of category.fields) {
+  for (const field of shownFields(category)) {
     groups.set(field.family, [...(groups.get(field.family) ?? []), field]);
   }
   return [...groups.values()];
@@ -132,12 +169,14 @@ function Guide({ category, onClose }: { category: FormCategory; onClose: () => v
       )}
       <h3>Indicators, per {unitText(category.functional_unit_symbol)}</h3>
       <dl>
-        {category.fields.map((field) => (
+        {shownFields(category).map((field) => (
           <div key={field.key}>
             <dt>
               {field.display_name} {field.unit && <span className="x-muted">{unitText(field.unit)}</span>}
             </dt>
-            <dd>{whatItIs(field.definition)}</dd>
+            <dd>
+              {whatItIs(field.definition)} <span className="x-muted">{scaleNote(category, field)}.</span>
+            </dd>
           </div>
         ))}
       </dl>
@@ -207,7 +246,6 @@ function ScenarioScreen({ form, scenario, position, total, response, saveState, 
   const [guideOpen, setGuideOpen] = useState(false);
   const [tip, setTip] = useState<TipContent | null>(null);
 
-  const scale = WALL_EXTENT / Math.max(...shortlist.map((p) => p.layers.reduce((sum, l) => sum + l.mm, 0)));
   const columns = { gridTemplateColumns: `260px repeat(${shortlist.length}, minmax(150px, 1fr))` };
   const complete = isComplete(response);
   const hiddenFor = (letter: string) => new Set(scenario.hidden[letter] ?? []);
@@ -251,12 +289,16 @@ function ScenarioScreen({ form, scenario, position, total, response, saveState, 
           <div className="x-corner">Per {unitText(category.functional_unit_symbol)}, installed</div>
           {shortlist.map((p) => (
             <div key={p.letter} className="x-head" onMouseMove={explainProduct(p)} onMouseLeave={() => setTip(null)}>
-              <div className="x-figure"><WallIllustration layers={p.layers} scale={scale} /></div>
+              <div className="x-figure"><WallIllustration layers={p.layers} extent={WALL_EXTENT} /></div>
               <div className="x-name-line">
                 <span className="x-letter">{p.letter}</span>
                 <span className="x-title">{p.title}</span>
               </div>
-              <span className="x-buildup">{p.buildUp}</span>
+              <span className="x-buildup">
+                {p.buildUp.split(" · ").map((part) => (
+                  <span key={part}>{part}</span>
+                ))}
+              </span>
             </div>
           ))}
 
@@ -270,12 +312,16 @@ function ScenarioScreen({ form, scenario, position, total, response, saveState, 
                 >
                   <span>{field.display_name}</span>
                   {field.unit && <span className="x-unit">{unitText(field.unit)}</span>}
+                  <span className="x-scale">{scaleNote(category, field)}</span>
                 </div>
                 {shortlist.map((p) => {
                   const hidden = hiddenFor(p.letter).has(field.key);
+                  const value = hidden ? undefined : p.values[field.key];
+                  const flag = atypical(category, field, value);
                   return (
                     <div key={p.letter} className={`x-value${hidden ? " x-unknown" : ""}`}>
-                      {formatValue(field, hidden ? undefined : p.values[field.key])}
+                      {formatValue(field, value)}
+                      {flag && <span className="x-atypical">{flag}</span>}
                     </div>
                   );
                 })}

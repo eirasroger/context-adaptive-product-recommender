@@ -41,17 +41,21 @@ const project = (x: number, y: number, z: number): Point => [(x - z) * COS30, (x
 const path = (points: Point[]) => `M${points.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L")}Z`;
 const edge = "rgb(16 24 40 / 0.16)";
 
-export function WallIllustration({ layers, scale }: { layers: Layer[]; scale: number }) {
+/** Every wall in the same frame and at the same size; layers keep their share of the wall's thickness. */
+export function WallIllustration({ layers, extent }: { layers: Layer[]; extent: number }) {
   const insideOut = [...layers].reverse();
   const step = Math.min(STEP, (DEPTH * (1 - SHORTEST)) / Math.max(1, insideOut.length - 1));
+  const total = insideOut.reduce((sum, layer) => sum + layer.mm, 0);
+  const raw = insideOut.map((layer) => Math.max(MIN_WIDTH, (layer.mm / total) * extent));
+  const fit = extent / raw.reduce((sum, width) => sum + width, 0);
   let cursor = 0;
   const slabs = insideOut.map((layer, i) => {
     const x0 = cursor;
-    const x1 = x0 + Math.max(MIN_WIDTH, layer.mm * scale);
+    const x1 = x0 + raw[i]! * fit;
     cursor = x1;
     return { layer, x0, x1, depth: DEPTH - i * step };
   });
-  const corners = [project(0, HEIGHT, 0), project(0, 0, DEPTH), project(cursor, 0, slabs.at(-1)!.depth), project(cursor, HEIGHT, 0)];
+  const corners = [project(0, HEIGHT, 0), project(0, 0, DEPTH), project(extent, 0, DEPTH), project(extent, HEIGHT, 0)];
   const xs = corners.map(([x]) => x);
   const ys = corners.map(([, y]) => y);
   const left = Math.min(...xs) - PAD;
