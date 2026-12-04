@@ -102,6 +102,38 @@ function scenarioTitle(form: Form, scenario: Scenario) {
   return { category, shown, situation, stakeholder };
 }
 
+/** A typed value beside the slider: digits only, capped at 100, committed as you type. */
+function ScoreInput({ value, label, onChange }: { value: number | null; label: string; onChange: (value: number) => void }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const commit = (text: string) => {
+    const digits = text.replace(/\D/g, "").slice(0, 3);
+    if (digits === "") return setDraft("");
+    const capped = Math.min(100, Number(digits));
+    setDraft(String(capped));
+    onChange(capped);
+  };
+  return (
+    <input
+      className="x-score-input"
+      inputMode="numeric"
+      placeholder="–"
+      aria-label={label}
+      value={draft ?? (value === null ? "" : String(value))}
+      onFocus={(event) => event.target.select()}
+      onChange={(event) => commit(event.target.value)}
+      onBlur={() => setDraft(null)}
+      onKeyDown={(event) => {
+        if (event.key === "Enter") event.currentTarget.blur();
+        if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+        event.preventDefault();
+        const next = Math.max(0, Math.min(100, (value ?? 50) + (event.key === "ArrowUp" ? 1 : -1)));
+        setDraft(null);
+        onChange(next);
+      }}
+    />
+  );
+}
+
 function SliderRow({ label, hint, letters, answers, onChange }: {
   label: string;
   hint: string;
@@ -128,7 +160,7 @@ function SliderRow({ label, hint, letters, answers, onChange }: {
               aria-label={`${label} for product ${letter}`}
               onChange={(event) => onChange(letter, Number(event.target.value))}
             />
-            <output>{value ?? "–"}</output>
+            <ScoreInput value={value} label={`${label} for product ${letter}, typed`} onChange={(typed) => onChange(letter, typed)} />
           </div>
         );
       })}

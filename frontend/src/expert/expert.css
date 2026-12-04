@@ -43,8 +43,9 @@
 .x-score { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px 16px; border-left: 1px solid var(--grid); }
 .x-score input[type="range"] { flex: 1; min-width: 0; margin: 0; accent-color: var(--ink); }
 .x-score.unset input[type="range"] { opacity: 0.35; }
-.x-score output { width: 26px; flex: none; text-align: right; font-weight: 650; font-variant-numeric: tabular-nums; }
-.x-score.unset output { color: var(--text-muted); }
+.x-score-input { width: 44px; flex: none; padding: 4px 6px; border: 1px solid var(--grid); border-radius: 6px; background: transparent; color: inherit; font: inherit; font-weight: 650; text-align: right; font-variant-numeric: tabular-nums; }
+.x-score-input:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
+.x-score.unset .x-score-input { color: var(--text-muted); }
 
 .x-actions { display: flex; align-items: center; gap: 12px; padding: 10px 16px 12px 20px; border-top: 1px solid var(--grid); }
 .x-link { border: none; background: none; padding: 0; color: var(--text-secondary); text-decoration: underline; text-underline-offset: 3px; box-shadow: none; }
