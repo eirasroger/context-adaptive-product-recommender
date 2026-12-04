@@ -52,7 +52,7 @@ A situation re-weights indicators; it never rules a candidate out. A candidate c
 - Seismic zone: reference ground acceleration of at least 0.1 g. Lower surface mass counts moderately, since earthquake forces on a partition grow with its weight.
 - Hot summer: warmest month at 22 °C or more, as in most of southern Europe. Heat capacity counts moderately: thermal mass absorbs daytime heat and gives it back at night.
 
-When two situations apply, apply both.
+When several situations apply, apply each of them.
 
 # 3. Stakeholders
 

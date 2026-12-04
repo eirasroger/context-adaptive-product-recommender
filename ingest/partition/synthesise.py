@@ -21,6 +21,11 @@ LLM_LABELS_FILE = "llm_labelled_dataset.json"
 WITHIN_TYPOLOGY_SHARE = 0.5
 #: How many contexts beside the baseline a set carries; zero means the baseline alone.
 CONTEXT_COUNT_WEIGHTS = {0: 0.2, 1: 0.55, 2: 0.25}
+#: Sets appended for situations where three or four contexts combine.
+COMBINED_CONTEXT_WEIGHTS = {3: 2 / 3, 4: 1 / 3}
+#: Contexts that each describe the space beyond the wall; a partition has one other side.
+OTHER_SIDE = frozenset({"unit_separation", "noisy_neighbour", "unheated_neighbour"})
+MAX_OTHER_SIDE = 2
 STAKEHOLDER_COUNT_WEIGHTS = {1: 0.6, 2: 0.3, 3: 0.1}
 MIN_ALTS, MAX_ALTS = 2, 5
 #: Share of appended sets that carry stretched products.
@@ -48,10 +53,16 @@ def _pick(rng: random.Random, weights: dict):
     return rng.choices(list(weights), weights=list(weights.values()))[0]
 
 
-def situation(rng: random.Random, baseline: str, others: list[str]) -> list[str]:
+def situation(rng: random.Random, baseline: str, others: list[str],
+              counts: dict[int, float] = CONTEXT_COUNT_WEIGHTS) -> list[str]:
     """The baseline alone, or other contexts drawn uniformly; the baseline never joins another."""
-    count = _pick(rng, CONTEXT_COUNT_WEIGHTS)
-    return [baseline] if count == 0 else rng.sample(others, count)
+    count = _pick(rng, counts)
+    if count == 0:
+        return [baseline]
+    while True:
+        chosen = rng.sample(others, count)
+        if len(OTHER_SIDE.intersection(chosen)) <= MAX_OTHER_SIDE:
+            return chosen
 
 
 def shortlist(rng: random.Random, pools: dict[str, list[dict]]) -> tuple[str, list[dict]]:
@@ -105,7 +116,8 @@ def stretched_shortlist(rng: random.Random, pools: dict[str, list[dict]], extern
     return kind, alternatives
 
 
-def drawer(registry: Registry, products: list[dict], stretched_share: float = 0.0) -> gaps.Draw:
+def drawer(registry: Registry, products: list[dict], stretched_share: float = 0.0,
+           counts: dict[int, float] = CONTEXT_COUNT_WEIGHTS) -> gaps.Draw:
     """Draws one complete scenario from the products under a fresh situation and stakeholders."""
     pools: dict[str, list[dict]] = {}
     for product in products:
@@ -116,7 +128,7 @@ def drawer(registry: Registry, products: list[dict], stretched_share: float = 0.
     stakeholders = sorted(registry.stakeholders)
 
     def draw(rng: random.Random, external_id: str) -> dict:
-        contexts = situation(rng, baseline, others)
+        contexts = situation(rng, baseline, others, counts)
         chosen = rng.sample(stakeholders, _pick(rng, STAKEHOLDER_COUNT_WEIGHTS))
         if stretched_share and rng.random() < stretched_share:
             kind, alternatives = stretched_shortlist(rng, pools, external_id)
@@ -144,12 +156,13 @@ def extend(registry: Registry, path: Path, products: list[dict], sets: int, seed
 
 
 def extend_with_gaps(registry: Registry, path: Path, products: list[dict], sets: int, seed: int,
-                     strategy: str, pattern: str | None, twin_share: float) -> None:
+                     strategy: str, pattern: str | None, twin_share: float,
+                     counts: dict[int, float] = CONTEXT_COUNT_WEIGHTS) -> None:
     """Append sets of complete products that each carry deliberate gaps; a share are twins of labelled sets."""
     scenarios = json.loads(path.read_text(encoding="utf-8"))
     labels_path = path.with_name(LLM_LABELS_FILE)
     labelled = {e["id"] for e in json.loads(labels_path.read_text(encoding="utf-8"))} if labels_path.exists() else set()
-    scenarios += gaps.append(registry, CATEGORY_KEY, scenarios, labelled, drawer(registry, products, STRETCHED_SET_SHARE),
+    scenarios += gaps.append(registry, CATEGORY_KEY, scenarios, labelled, drawer(registry, products, STRETCHED_SET_SHARE, counts),
                              "partition", sets, seed, strategy, pattern, twin_share)
     path.write_text(json.dumps(scenarios), encoding="utf-8")
 
@@ -164,6 +177,7 @@ def main() -> None:
     more.add_argument("--seed", type=int, required=True)
     gapped = commands.add_parser("gaps", help="append sets that each carry deliberate gaps")
     gaps.add_arguments(gapped)
+    gapped.add_argument("--combined", action="store_true", help="three or four contexts in every set")
     parser.add_argument("--sets", type=int, default=4_000)
     parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
@@ -177,7 +191,9 @@ def main() -> None:
         if not COMPLETE_PRODUCTS.exists():
             raise SystemExit(f"no {COMPLETE_PRODUCTS}; run python -m ingest.partition.compose --complete --seed 1")
         complete = json.loads(COMPLETE_PRODUCTS.read_text(encoding="utf-8"))
-        extend_with_gaps(open_registry(), path, complete, args.sets, args.seed, args.strategy, args.pattern, args.twins)
+        counts = COMBINED_CONTEXT_WEIGHTS if args.combined else CONTEXT_COUNT_WEIGHTS
+        extend_with_gaps(open_registry(), path, complete, args.sets, args.seed, args.strategy, args.pattern, args.twins,
+                         counts)
         print(f"appended {args.sets} sets with {args.strategy} gaps to {path}")
         return
     if path.exists():
