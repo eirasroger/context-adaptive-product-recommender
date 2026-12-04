@@ -13,7 +13,7 @@ import {
   type StudySet,
   type Value,
 } from "./content";
-import { forget, orderFor, remember, rememberedSession } from "./session";
+import { forget, remember, rememberedSession } from "./session";
 import { WallIllustration } from "./WallIllustration";
 
 type Answers = Record<string, number | null>;
@@ -477,13 +477,12 @@ export function ExpertApp() {
           : await unwrap(api.POST("/api/study/sessions", header));
       if (fresh) forget(set);
       remember(set, saved.session);
-      const order = orderFor(saved.session, pool);
       const restored = saved.responses as Record<string, Response>;
-      const next = order.findIndex((s) => !isComplete(restored[s.id]));
+      const next = pool.findIndex((s) => !isComplete(restored[s.id]));
       setResponses(restored);
-      setIndex(next === -1 ? order.length - 1 : next);
+      setIndex(next === -1 ? pool.length - 1 : next);
       setFinished(next === -1);
-      setStudy({ code, session: saved.session, order });
+      setStudy({ code, session: saved.session, order: pool });
     } catch (error) {
       setStartFailure(messageOf(error));
     } finally {
