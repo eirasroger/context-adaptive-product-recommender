@@ -14,16 +14,14 @@ import {
   typical,
   type Value,
 } from "./content";
-import { forget, remember, rememberedSession } from "./session";
 import { WallIllustration } from "./WallIllustration";
 
 type Answers = Record<string, number | null>;
-type Response = { scores: Answers; confidence: Answers; note: string };
+type Response = { scores: Answers; confidence: number | null; note: string };
 type SaveState = { kind: "idle" | "saving" | "saved" | "failed"; detail?: string };
-type Study = { code: string; session: string; order: Scenario[] };
+type Study = { code: string; order: Scenario[] };
 
 const WALL_EXTENT = 80;
-const CONFIDENT = 90;
 const MINUTES_PER_SCENARIO = 2;
 
 const whatItIs = (definition: string) => definition.split(/(?<=\.)\s+(?=[A-Z])/)[0] ?? definition;
@@ -84,15 +82,14 @@ function familyGroups(category: FormCategory) {
 
 const lettersOf = (scenario: Scenario) => shortlistOf(scenario).map((p) => p.letter);
 
-const blankResponse = (letters: string[]): Response => {
-  const empty = Object.fromEntries(letters.map((letter) => [letter, null]));
-  return { scores: { ...empty }, confidence: { ...empty }, note: "" };
-};
+const blankResponse = (letters: string[]): Response => ({
+  scores: Object.fromEntries(letters.map((letter) => [letter, null])),
+  confidence: null,
+  note: "",
+});
 
-const isComplete = (response: Response | undefined) =>
-  response !== undefined &&
-  Object.values(response.scores).every((v) => v !== null) &&
-  Object.values(response.confidence).every((v) => v !== null);
+const isComplete = (response: Response | undefined): response is Response & { confidence: number } =>
+  response !== undefined && Object.values(response.scores).every((v) => v !== null) && response.confidence !== null;
 
 function scenarioTitle(form: Form, scenario: Scenario) {
   const category = form.categories.find((c) => c.key === scenario.category)!;
@@ -134,36 +131,59 @@ function ScoreInput({ value, label, onChange }: { value: number | null; label: s
   );
 }
 
-function SliderRow({ label, hint, letters, answers, onChange }: {
-  label: string;
-  hint: string;
+function Slider({ value, label, onChange }: { value: number | null; label: string; onChange: (value: number) => void }) {
+  return (
+    <>
+      <input
+        type="range"
+        min={0}
+        max={100}
+        value={value ?? 50}
+        aria-label={label}
+        onChange={(event) => onChange(Number(event.target.value))}
+      />
+      <ScoreInput value={value} label={`${label}, typed`} onChange={onChange} />
+    </>
+  );
+}
+
+function DockLabel({ label, hint }: { label: string; hint: string }) {
+  return (
+    <div className="x-dock-label">
+      <strong>{label}</strong>
+      <span>{hint}</span>
+    </div>
+  );
+}
+
+function ScoreRow({ letters, answers, onChange }: {
   letters: string[];
   answers: Answers;
   onChange: (letter: string, value: number) => void;
 }) {
   return (
     <div className="x-slider-row">
-      <div className="x-dock-label">
-        <strong>{label}</strong>
-        <span>{hint}</span>
-      </div>
+      <DockLabel label="Score" hint="0 unsuitable · 100 ideal" />
       {letters.map((letter) => {
         const value = answers[letter] ?? null;
         return (
           <div key={letter} className={`x-score${value === null ? " unset" : ""}`}>
             <span className="x-letter">{letter}</span>
-            <input
-              type="range"
-              min={0}
-              max={100}
-              value={value ?? 50}
-              aria-label={`${label} for product ${letter}`}
-              onChange={(event) => onChange(letter, Number(event.target.value))}
-            />
-            <ScoreInput value={value} label={`${label} for product ${letter}, typed`} onChange={(typed) => onChange(letter, typed)} />
+            <Slider value={value} label={`Score for product ${letter}`} onChange={(typed) => onChange(letter, typed)} />
           </div>
         );
       })}
+    </div>
+  );
+}
+
+function ConfidenceRow({ value, onChange }: { value: number | null; onChange: (value: number) => void }) {
+  return (
+    <div className="x-slider-row">
+      <DockLabel label="Confidence" hint="In these scores · 0 a guess · 100 certain" />
+      <div className={`x-score x-confidence${value === null ? " unset" : ""}`}>
+        <Slider value={value} label="Confidence in these scores" onChange={onChange} />
+      </div>
     </div>
   );
 }
@@ -189,8 +209,8 @@ function Guide({ category, onClose }: { category: FormCategory; onClose: () => v
       <h3>How to score</h3>
       <p>
         Score each product from 0 to 100 for how well it suits this situation and this decision-maker. Close scores
-        mean you see little difference; a large gap means a clear preference. Then set how confident you are in each
-        score.
+        mean you see little difference; a large gap means a clear preference. Then set how confident you are in these
+        scores, once for the scenario.
       </p>
       <p>{category.eligibility_precondition}</p>
       {reference && (
@@ -280,7 +300,6 @@ function ScenarioScreen({ form, scenario, position, total, response, saveState, 
 
   const columns = { gridTemplateColumns: `260px repeat(${shortlist.length}, minmax(150px, 1fr))` };
   const complete = isComplete(response);
-  const hiddenFor = (letter: string) => new Set(scenario.hidden[letter] ?? []);
 
   const explain = (title: string, body: string) => (event: React.MouseEvent) =>
     setTip({ x: event.clientX, y: event.clientY, title, body });
@@ -347,11 +366,10 @@ function ScenarioScreen({ form, scenario, position, total, response, saveState, 
                   <span className="x-scale">{scaleNote(category, field)}</span>
                 </div>
                 {shortlist.map((p) => {
-                  const hidden = hiddenFor(p.letter).has(field.key);
-                  const value = hidden ? undefined : p.values[field.key];
+                  const value = p.values[field.key];
                   const flag = atypical(category, field, value);
                   return (
-                    <div key={p.letter} className={`x-value${hidden ? " x-unknown" : ""}`}>
+                    <div key={p.letter} className="x-value">
                       {formatValue(field, value)}
                       {flag && <span className="x-atypical">{flag}</span>}
                     </div>
@@ -365,20 +383,12 @@ function ScenarioScreen({ form, scenario, position, total, response, saveState, 
 
       <section className="x-dock card" aria-label="Your scores">
         <div className="x-grid" style={columns}>
-          <SliderRow
-            label="Score"
-            hint="0 unsuitable · 100 ideal"
+          <ScoreRow
             letters={letters}
             answers={response.scores}
             onChange={(letter, value) => onChange({ ...response, scores: { ...response.scores, [letter]: value } })}
           />
-          <SliderRow
-            label="Confidence"
-            hint="0 a guess · 100 certain"
-            letters={letters}
-            answers={response.confidence}
-            onChange={(letter, value) => onChange({ ...response, confidence: { ...response.confidence, [letter]: value } })}
-          />
+          <ConfidenceRow value={response.confidence} onChange={(value) => onChange({ ...response, confidence: value })} />
         </div>
         <div className="x-actions">
           {noting ? (
@@ -392,17 +402,11 @@ function ScenarioScreen({ form, scenario, position, total, response, saveState, 
           ) : (
             <button className="x-link" onClick={() => setNoting(true)}>Add a note</button>
           )}
-          <button
-            className="x-link x-all"
-            onClick={() => onChange({ ...response, confidence: Object.fromEntries(letters.map((l) => [l, CONFIDENT])) })}
-          >
-            Confident in all ({CONFIDENT})
-          </button>
-          <button disabled={position === 1} onClick={onBack}>Back</button>
+          <button className="x-back" disabled={position === 1} onClick={onBack}>Back</button>
           <button
             className="primary"
             disabled={!complete}
-            title={complete ? "" : "Set a score and a confidence for every product"}
+            title={complete ? "" : "Score every product and set your confidence"}
             onClick={onNext}
           >
             {position === total ? "Finish" : "Next"}
@@ -427,13 +431,12 @@ const purpose: Record<StudySet, { title: string; use: string }> = {
   },
 };
 
-function Welcome({ set, pool, resumable, failure, busy, onStart }: {
+function Welcome({ set, pool, failure, busy, onStart }: {
   set: StudySet;
   pool: Scenario[];
-  resumable: boolean;
   failure: string;
   busy: boolean;
-  onStart: (code: string, fresh: boolean) => void;
+  onStart: (code: string) => void;
 }) {
   const total = pool.length;
   const [code, setCode] = useState("");
@@ -466,14 +469,14 @@ function Welcome({ set, pool, resumable, failure, busy, onStart }: {
         <li>Read the situation and the decision-maker.</li>
         <li>Compare the products. Hover over an indicator for its meaning; the Guide explains every one.</li>
         <li>Score each product from 0 to 100. Close scores mean little difference; a large gap means a clear preference.</li>
-        <li>Set how confident you are in each score.</li>
+        <li>Set how confident you are in the scenario's scores, once for all products.</li>
       </ol>
-      <p className="x-muted">Answers are saved as you go. Come back with the same browser to continue where you stopped.</p>
+      <p className="x-muted">Answers are saved as you go. Enter your code again, on any device, to continue where you stopped.</p>
       <form
         className="x-welcome-form"
         onSubmit={(event) => {
           event.preventDefault();
-          onStart(code.trim(), !resumable);
+          onStart(code.trim());
         }}
       >
         <label>
@@ -481,7 +484,7 @@ function Welcome({ set, pool, resumable, failure, busy, onStart }: {
           <input value={code} onChange={(event) => setCode(event.target.value)} autoComplete="off" required />
         </label>
         <button className="primary" type="submit" disabled={busy || code.trim() === "" || total === 0}>
-          {resumable ? "Continue" : "Start"}
+          Start
         </button>
       </form>
       {total === 0 && <p className="x-muted">No scenarios are open yet.</p>}
@@ -542,25 +545,18 @@ export function ExpertApp() {
     window.scrollTo({ top: 0 });
   }, [index, finished]);
 
-  async function start(code: string, fresh: boolean) {
+  async function start(code: string) {
     if (!set) return;
     setStarting(true);
     setStartFailure("");
-    const header = { params: { header: { "x-study-code": code } } };
     try {
-      const stored = rememberedSession(set);
-      const saved =
-        !fresh && stored
-          ? await unwrap(api.GET("/api/study/sessions/{session}", { params: { path: { session: stored }, header: { "x-study-code": code } } }))
-          : await unwrap(api.POST("/api/study/sessions", header));
-      if (fresh) forget(set);
-      remember(set, saved.session);
+      const saved = await unwrap(api.GET("/api/study/answers", { params: { header: { "x-study-code": code } } }));
       const restored = saved.responses as Record<string, Response>;
       const next = pool.findIndex((s) => !isComplete(restored[s.id]));
       setResponses(restored);
       setIndex(next === -1 ? pool.length - 1 : next);
       setFinished(next === -1);
-      setStudy({ code, session: saved.session, order: pool });
+      setStudy({ code, order: pool });
     } catch (error) {
       setStartFailure(messageOf(error));
     } finally {
@@ -574,9 +570,9 @@ export function ExpertApp() {
     setSaveState({ kind: "saving" });
     try {
       await unwrap(
-        api.POST("/api/study/sessions/{session}/{scenario}", {
-          params: { path: { session: study.session, scenario: scenario.id }, header: { "x-study-code": study.code } },
-          body: response as { scores: Record<string, number>; confidence: Record<string, number>; note: string },
+        api.POST("/api/study/answers/{scenario}", {
+          params: { path: { scenario: scenario.id }, header: { "x-study-code": study.code } },
+          body: response as { scores: Record<string, number>; confidence: number; note: string },
         }),
       );
       setSaveState({ kind: "saved" });
@@ -593,7 +589,6 @@ export function ExpertApp() {
       <Welcome
         set={set}
         pool={pool}
-        resumable={rememberedSession(set) !== null}
         failure={startFailure}
         busy={starting}
         onStart={start}

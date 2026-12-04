@@ -768,15 +768,30 @@
         "title": "ShortlistRequest",
         "type": "object"
       },
+      "StudyAnswers": {
+        "properties": {
+          "responses": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/StudyResponse"
+            },
+            "title": "Responses",
+            "type": "object"
+          }
+        },
+        "required": [
+          "responses"
+        ],
+        "title": "StudyAnswers",
+        "type": "object"
+      },
       "StudyResponse": {
         "properties": {
           "confidence": {
-            "additionalProperties": {
-              "type": "integer"
-            },
-            "description": "Confidence per product letter, 0 to 100.",
+            "description": "Confidence in the scenario's scores, 0 to 100.",
+            "maximum": 100.0,
+            "minimum": 0.0,
             "title": "Confidence",
-            "type": "object"
+            "type": "integer"
           },
           "note": {
             "default": "",
@@ -798,27 +813,6 @@
           "confidence"
         ],
         "title": "StudyResponse",
-        "type": "object"
-      },
-      "StudySession": {
-        "properties": {
-          "responses": {
-            "additionalProperties": {
-              "$ref": "#/components/schemas/StudyResponse"
-            },
-            "title": "Responses",
-            "type": "object"
-          },
-          "session": {
-            "title": "Session",
-            "type": "string"
-          }
-        },
-        "required": [
-          "session",
-          "responses"
-        ],
-        "title": "StudySession",
         "type": "object"
       },
       "ValidationError": {
@@ -1294,69 +1288,11 @@
         "summary": "Stakeholders"
       }
     },
-    "/api/study/sessions": {
-      "post": {
-        "description": "A new expert: an anonymous session id and nothing else.",
-        "operationId": "start",
-        "parameters": [
-          {
-            "in": "header",
-            "name": "x-study-code",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Study-Code"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/StudySession"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Start",
-        "tags": [
-          "study"
-        ]
-      }
-    },
-    "/api/study/sessions/{session}": {
+    "/api/study/answers": {
       "get": {
-        "operationId": "resume",
+        "description": "Everything this code has answered so far, from any browser.",
+        "operationId": "answers",
         "parameters": [
-          {
-            "in": "path",
-            "name": "session",
-            "required": true,
-            "schema": {
-              "title": "Session",
-              "type": "string"
-            }
-          },
           {
             "in": "header",
             "name": "x-study-code",
@@ -1379,7 +1315,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StudySession"
+                  "$ref": "#/components/schemas/StudyAnswers"
                 }
               }
             },
@@ -1396,25 +1332,16 @@
             "description": "Validation Error"
           }
         },
-        "summary": "Resume",
+        "summary": "Answers",
         "tags": [
           "study"
         ]
       }
     },
-    "/api/study/sessions/{session}/{scenario}": {
+    "/api/study/answers/{scenario}": {
       "post": {
         "operationId": "save",
         "parameters": [
-          {
-            "in": "path",
-            "name": "session",
-            "required": true,
-            "schema": {
-              "title": "Session",
-              "type": "string"
-            }
-          },
           {
             "in": "path",
             "name": "scenario",

@@ -21,7 +21,6 @@ export type Scenario = {
   products: string[];
   contexts: string[];
   stakeholder: string;
-  hidden: Record<string, string[]>;
 };
 
 export type Shown = Product & { letter: string };
