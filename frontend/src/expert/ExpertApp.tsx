@@ -349,10 +349,9 @@ const purpose: Record<StudySet, { title: string; use: string }> = {
   },
 };
 
-function Welcome({ set, pool, form, resumable, failure, busy, onStart }: {
+function Welcome({ set, pool, resumable, failure, busy, onStart }: {
   set: StudySet;
   pool: Scenario[];
-  form: Form;
   resumable: boolean;
   failure: string;
   busy: boolean;
@@ -360,9 +359,6 @@ function Welcome({ set, pool, form, resumable, failure, busy, onStart }: {
 }) {
   const total = pool.length;
   const [code, setCode] = useState("");
-  const counts = new Map<string, number>();
-  for (const s of pool) counts.set(s.category, (counts.get(s.category) ?? 0) + 1);
-  const blocks = [...counts].map(([key, n]) => `${n} ${(form.categories.find((c) => c.key === key)?.display_name ?? key).toLowerCase()}`);
 
   return (
     <div className="x-wrap x-welcome">
@@ -376,7 +372,6 @@ function Welcome({ set, pool, form, resumable, failure, busy, onStart }: {
         <div>
           <dt>Scenarios</dt>
           <dd>{total}</dd>
-          <dd className="x-fact-note">{blocks.join(", then ")}</dd>
         </div>
         <div>
           <dt>Time</dt>
@@ -521,7 +516,6 @@ export function ExpertApp() {
       <Welcome
         set={set}
         pool={pool}
-        form={form}
         resumable={rememberedSession(set) !== null}
         failure={startFailure}
         busy={starting}

@@ -771,8 +771,8 @@
     "facade_system_holdout_e"
    ],
    "contexts": [
-    "hot_summer",
-    "seismic"
+    "thermal_insulation",
+    "no_room_outwards"
    ],
    "stakeholder": "balanced_optimizer",
    "hidden": {}
@@ -788,8 +788,8 @@
     "facade_system_holdout_e"
    ],
    "contexts": [
-    "high_rise",
-    "wildfire_edge"
+    "acoustic_insulation",
+    "no_room_outwards"
    ],
    "stakeholder": "balanced_optimizer",
    "hidden": {}
@@ -805,13 +805,137 @@
     "facade_system_holdout_e"
    ],
    "contexts": [
+    "acoustic_insulation",
+    "high_rise"
+   ],
+   "stakeholder": "balanced_optimizer",
+   "hidden": {}
+  },
+  {
+   "id": "validation_facade_system_20",
+   "category": "facade_system",
+   "products": [
+    "facade_system_holdout_a",
+    "facade_system_holdout_b",
+    "facade_system_holdout_c",
+    "facade_system_holdout_d",
+    "facade_system_holdout_e"
+   ],
+   "contexts": [
+    "hot_summer",
+    "seismic"
+   ],
+   "stakeholder": "balanced_optimizer",
+   "hidden": {}
+  },
+  {
+   "id": "validation_facade_system_21",
+   "category": "facade_system",
+   "products": [
+    "facade_system_holdout_a",
+    "facade_system_holdout_b",
+    "facade_system_holdout_c",
+    "facade_system_holdout_d",
+    "facade_system_holdout_e"
+   ],
+   "contexts": [
+    "thermal_insulation",
+    "hot_summer"
+   ],
+   "stakeholder": "balanced_optimizer",
+   "hidden": {}
+  },
+  {
+   "id": "validation_facade_system_22",
+   "category": "facade_system",
+   "products": [
+    "facade_system_holdout_a",
+    "facade_system_holdout_b",
+    "facade_system_holdout_c",
+    "facade_system_holdout_d",
+    "facade_system_holdout_e"
+   ],
+   "contexts": [
+    "acoustic_insulation",
+    "no_room_outwards",
+    "high_rise"
+   ],
+   "stakeholder": "balanced_optimizer",
+   "hidden": {}
+  },
+  {
+   "id": "validation_facade_system_23",
+   "category": "facade_system",
+   "products": [
+    "facade_system_holdout_a",
+    "facade_system_holdout_b",
+    "facade_system_holdout_c",
+    "facade_system_holdout_d",
+    "facade_system_holdout_e"
+   ],
+   "contexts": [
+    "hot_summer",
+    "seismic",
+    "wildfire_edge"
+   ],
+   "stakeholder": "balanced_optimizer",
+   "hidden": {}
+  },
+  {
+   "id": "validation_facade_system_24",
+   "category": "facade_system",
+   "products": [
+    "facade_system_holdout_a",
+    "facade_system_holdout_b",
+    "facade_system_holdout_c",
+    "facade_system_holdout_d",
+    "facade_system_holdout_e"
+   ],
+   "contexts": [
+    "thermal_insulation",
+    "hot_summer",
+    "seismic"
+   ],
+   "stakeholder": "balanced_optimizer",
+   "hidden": {}
+  },
+  {
+   "id": "validation_facade_system_25",
+   "category": "facade_system",
+   "products": [
+    "facade_system_holdout_a",
+    "facade_system_holdout_b",
+    "facade_system_holdout_c",
+    "facade_system_holdout_d",
+    "facade_system_holdout_e"
+   ],
+   "contexts": [
+    "thermal_insulation",
+    "acoustic_insulation",
+    "high_rise",
+    "no_room_outwards"
+   ],
+   "stakeholder": "balanced_optimizer",
+   "hidden": {}
+  },
+  {
+   "id": "validation_facade_system_26",
+   "category": "facade_system",
+   "products": [
+    "facade_system_holdout_a",
+    "facade_system_holdout_b",
+    "facade_system_holdout_c",
+    "facade_system_holdout_d",
+    "facade_system_holdout_e"
+   ],
+   "contexts": [
     "thermal_insulation"
    ],
    "stakeholder": "sustainability_maximalist",
    "hidden": {}
   },
   {
-   "id": "validation_facade_system_20",
+   "id": "validation_facade_system_27",
    "category": "facade_system",
    "products": [
     "facade_system_holdout_a",
@@ -827,7 +951,7 @@
    "hidden": {}
   },
   {
-   "id": "validation_facade_system_21",
+   "id": "validation_facade_system_28",
    "category": "facade_system",
    "products": [
     "facade_system_holdout_a",
@@ -847,7 +971,7 @@
    }
   },
   {
-   "id": "validation_facade_system_22",
+   "id": "validation_facade_system_29",
    "category": "facade_system",
    "products": [
     "facade_system_holdout_a",
@@ -1116,14 +1240,65 @@
     "indoor_partition_holdout_e"
    ],
    "contexts": [
-    "noisy_neighbour",
-    "heavy_use"
+    "unit_separation",
+    "limited_support"
    ],
    "stakeholder": "balanced_optimizer",
    "hidden": {}
   },
   {
    "id": "validation_indoor_partition_18",
+   "category": "indoor_partition",
+   "products": [
+    "indoor_partition_holdout_a",
+    "indoor_partition_holdout_b",
+    "indoor_partition_holdout_c",
+    "indoor_partition_holdout_d",
+    "indoor_partition_holdout_e"
+   ],
+   "contexts": [
+    "unit_separation",
+    "noisy_neighbour"
+   ],
+   "stakeholder": "balanced_optimizer",
+   "hidden": {}
+  },
+  {
+   "id": "validation_indoor_partition_19",
+   "category": "indoor_partition",
+   "products": [
+    "indoor_partition_holdout_a",
+    "indoor_partition_holdout_b",
+    "indoor_partition_holdout_c",
+    "indoor_partition_holdout_d",
+    "indoor_partition_holdout_e"
+   ],
+   "contexts": [
+    "noisy_neighbour",
+    "unheated_neighbour"
+   ],
+   "stakeholder": "balanced_optimizer",
+   "hidden": {}
+  },
+  {
+   "id": "validation_indoor_partition_20",
+   "category": "indoor_partition",
+   "products": [
+    "indoor_partition_holdout_a",
+    "indoor_partition_holdout_b",
+    "indoor_partition_holdout_c",
+    "indoor_partition_holdout_d",
+    "indoor_partition_holdout_e"
+   ],
+   "contexts": [
+    "limited_support",
+    "seismic"
+   ],
+   "stakeholder": "balanced_optimizer",
+   "hidden": {}
+  },
+  {
+   "id": "validation_indoor_partition_21",
    "category": "indoor_partition",
    "products": [
     "indoor_partition_holdout_a",
@@ -1140,7 +1315,79 @@
    "hidden": {}
   },
   {
-   "id": "validation_indoor_partition_19",
+   "id": "validation_indoor_partition_22",
+   "category": "indoor_partition",
+   "products": [
+    "indoor_partition_holdout_a",
+    "indoor_partition_holdout_b",
+    "indoor_partition_holdout_c",
+    "indoor_partition_holdout_d",
+    "indoor_partition_holdout_e"
+   ],
+   "contexts": [
+    "noisy_neighbour",
+    "heavy_use"
+   ],
+   "stakeholder": "balanced_optimizer",
+   "hidden": {}
+  },
+  {
+   "id": "validation_indoor_partition_23",
+   "category": "indoor_partition",
+   "products": [
+    "indoor_partition_holdout_a",
+    "indoor_partition_holdout_b",
+    "indoor_partition_holdout_c",
+    "indoor_partition_holdout_d",
+    "indoor_partition_holdout_e"
+   ],
+   "contexts": [
+    "unit_separation",
+    "limited_support",
+    "seismic"
+   ],
+   "stakeholder": "balanced_optimizer",
+   "hidden": {}
+  },
+  {
+   "id": "validation_indoor_partition_24",
+   "category": "indoor_partition",
+   "products": [
+    "indoor_partition_holdout_a",
+    "indoor_partition_holdout_b",
+    "indoor_partition_holdout_c",
+    "indoor_partition_holdout_d",
+    "indoor_partition_holdout_e"
+   ],
+   "contexts": [
+    "heavy_use",
+    "limited_support",
+    "seismic"
+   ],
+   "stakeholder": "balanced_optimizer",
+   "hidden": {}
+  },
+  {
+   "id": "validation_indoor_partition_25",
+   "category": "indoor_partition",
+   "products": [
+    "indoor_partition_holdout_a",
+    "indoor_partition_holdout_b",
+    "indoor_partition_holdout_c",
+    "indoor_partition_holdout_d",
+    "indoor_partition_holdout_e"
+   ],
+   "contexts": [
+    "unit_separation",
+    "limited_support",
+    "seismic",
+    "hot_summer"
+   ],
+   "stakeholder": "balanced_optimizer",
+   "hidden": {}
+  },
+  {
+   "id": "validation_indoor_partition_26",
    "category": "indoor_partition",
    "products": [
     "indoor_partition_holdout_a",
@@ -1156,7 +1403,7 @@
    "hidden": {}
   },
   {
-   "id": "validation_indoor_partition_20",
+   "id": "validation_indoor_partition_27",
    "category": "indoor_partition",
    "products": [
     "indoor_partition_holdout_a",
@@ -1172,7 +1419,7 @@
    "hidden": {}
   },
   {
-   "id": "validation_indoor_partition_21",
+   "id": "validation_indoor_partition_28",
    "category": "indoor_partition",
    "products": [
     "indoor_partition_holdout_a",
@@ -1192,7 +1439,7 @@
    }
   },
   {
-   "id": "validation_indoor_partition_22",
+   "id": "validation_indoor_partition_29",
    "category": "indoor_partition",
    "products": [
     "indoor_partition_holdout_a",
