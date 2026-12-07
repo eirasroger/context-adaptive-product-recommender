@@ -28,9 +28,9 @@ from db.models import (
     Provenance,
     Stakeholder,
     StakeholderPriority,
-    WILDCARD,
 )
-from db.session import create_db_engine, session_scope
+from core.registry import WILDCARD
+from db.session import create_all, create_db_engine, session_scope
 
 SEED_DIR = Path(__file__).parent / "seeds"
 
@@ -341,18 +341,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Seed the registry from YAML.")
     parser.add_argument("--db", default=None, help="database file")
     parser.add_argument("--seed-dir", default=str(SEED_DIR))
-    parser.add_argument(
-        "--create",
-        action="store_true",
-        help="create the schema first, instead of relying on migrations",
-    )
     args = parser.parse_args()
 
     engine = create_db_engine(args.db)
-    if args.create:
-        from db.session import create_all
-
-        create_all(engine)
+    create_all(engine)
 
     with session_scope(engine) as session:
         applied = seed(session, Path(args.seed_dir))

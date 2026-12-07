@@ -113,13 +113,12 @@ def render(
 
 def prepare_split(config_path: Path, key: str, out: Path) -> Path:
     """Assign the split and build its snapshot here, so concurrent runs only read; the run's config file."""
-    from db.session import create_db_engine, db_path, session_scope
+    from db.session import create_db_engine, session_scope
     from ingest import split
     from snapshot.build import build
     from train.run import resolve_registry
 
     config = configure(config_path, key, out)
-    config.db = str(config.db or db_path())
     with session_scope(create_db_engine(config.db)) as session:
         folds = split.assign(session, key, replace=True)
         resolve_registry(config, session)

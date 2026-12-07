@@ -24,8 +24,8 @@ from db.models import (
     Provenance,
     Stakeholder,
     StakeholderPriority,
-    WILDCARD,
 )
+from core.registry import WILDCARD
 
 WEIGHT_TOLERANCE = 1e-6
 

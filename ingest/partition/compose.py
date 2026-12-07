@@ -21,8 +21,8 @@ from ingest.epd.layers import (
     mass_law_reduction,
     number,
     per_unit,
-    weighted_choice,
 )
+from ingest.scenarios import weighted_choice
 
 CURATED = Path("data/partition/epd/curated.csv")
 PRODUCTS = Path("data/partition/products.json")

@@ -7,6 +7,8 @@ const form: Form = {
   registry_version: "1.0",
   snapshot: "abc",
   tie_epsilon: 0.03,
+  min_alternatives: 2,
+  max_alternatives: 5,
   examples: [],
   families: { measure: "measure" },
   stakeholders: [

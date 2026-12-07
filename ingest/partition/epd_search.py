@@ -4,23 +4,10 @@ from __future__ import annotations
 
 import argparse
 import csv
-import re
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from ingest.epd.soda4lca import FIELDS, details, european, search, text_of
-
-NODES = {
-    "EPD International": "https://data.environdec.com",
-    "IBU": "https://ibudata.lca-data.com",
-    "EPD Norge": "https://epdnorway.lca-data.com",
-    "Oekobaudat": "https://oekobaudat.de/OEKOBAU.DAT",
-    "EPD Italy": "https://epditaly.lca-data.com",
-    "ITB": "https://itb.lca-data.com",
-    "Kiwa": "https://kiwa.lca-data.com",
-    "GlobalEPD": "https://globalepd.lca-data.com",
-    "EPD Ireland": "https://epdireland.lca-data.com",
-}
+from ingest.epd.search import Vocabulary, add_arguments, collect
+from ingest.epd.soda4lca import FIELDS
 
 #: Name fragments per layer, in English, German, French, Italian, Spanish, Polish, Dutch and the Nordic languages.
 #: Order matters: a dataset goes to the first layer whose term it matches, so specific layers come first.
@@ -85,6 +72,7 @@ EXCLUDED = (
     "bridge", "precast", "fertigteil", "sandwich", "cold room", "kitchen", "bathroom furniture",
 )
 
+VOCABULARY = Vocabulary(TERMS, EXCLUDED)
 
 #: Second pass, per layer: a dataset is kept when its name holds one of `require` (if given) and none of `drop`.
 CURATION: dict[str, dict[str, tuple[str, ...]]] = {
@@ -124,82 +112,11 @@ def curated(layer: str, name: str) -> bool:
     return not required or any(word in lowered for word in required)
 
 
-def matches(term: str, name: str) -> bool:
-    lowered = name.lower()
-    if any(word in lowered for word in EXCLUDED):
-        return False
-    return re.search(rf"(?<!\w){re.escape(term)}(?:s|es|n|e|i)?(?!\w)", lowered) is not None
-
-
-def layer_of(name: str) -> str | None:
-    """The first layer whose terms the dataset name matches."""
-    return next((layer for layer, terms in TERMS.items() if any(matches(t, name) for t in terms)), None)
-
-
-def _qualifies(hit: dict, valid_from: int) -> bool:
-    if (hit.get("validUntil") or 9999) < valid_from:
-        return False
-    if not any("15804+A2" in c.get("name", "").replace(" ", "") for c in hit.get("compliance", [])):
-        return False
-    return european(hit.get("geo", ""))
-
-
-def _safe_search(job: tuple[str, str]) -> tuple[str, list[dict]]:
-    node, term = job
-    try:
-        return node, search(NODES[node], term)
-    except Exception:
-        return node, []
-
-
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--out", type=Path, default=Path("data/partition/epd"))
-    parser.add_argument("--valid-from", type=int, default=2026, help="drop EPDs expiring before this year")
+    add_arguments(parser, Path("data/partition/epd"))
     args = parser.parse_args()
-
-    jobs = [(node, term) for node in NODES for terms in TERMS.values() for term in terms]
-    candidates: dict[tuple[str, str], dict] = {}
-    with ThreadPoolExecutor(max_workers=8) as pool:
-        for node, hits in pool.map(_safe_search, jobs):
-            for hit in hits:
-                name = text_of(hit.get("name"))
-                layer = layer_of(name)
-                if layer is None or not _qualifies(hit, args.valid_from):
-                    continue
-                candidates.setdefault((node, hit["uuid"]), {"typology": layer, "node": node, "hit": hit})
-    for node in NODES:
-        print(f"{node}: {sum(1 for key in candidates if key[0] == node)} candidates")
-
-    def row(entry: dict) -> dict:
-        base, hit = NODES[entry["node"]], entry["hit"]
-        record = {
-            "typology": entry["typology"],
-            "node": entry["node"],
-            "name": text_of(hit.get("name")).strip(),
-            "uuid": hit["uuid"],
-            "geo": hit.get("geo", ""),
-            "reg_no": hit.get("regNo", ""),
-            "ref_year": hit.get("refYear", ""),
-            "valid_until": hit.get("validUntil", ""),
-            "standard": "; ".join(c.get("name", "") for c in hit.get("compliance", []) if "15804" in c.get("name", "")),
-            "url": f"{base}/datasetdetail/process.xhtml?uuid={hit['uuid']}",
-        }
-        try:
-            record.update(details(base, hit["uuid"]))
-        except Exception as error:
-            record["declared_unit"] = f"unreadable: {error.__class__.__name__}"
-        return record
-
-    with ThreadPoolExecutor(max_workers=8) as pool:
-        rows = sorted(pool.map(row, candidates.values()), key=lambda r: (r["typology"], r["node"], r["name"]))
-
-    args.out.mkdir(parents=True, exist_ok=True)
-    with (args.out / "candidates.csv").open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=FIELDS)
-        writer.writeheader()
-        writer.writerows(rows)
-    print(f"{len(rows)} EPDs written to {args.out / 'candidates.csv'}")
+    collect(VOCABULARY, args.out, args.valid_from)
     write_curated(args.out)
 
 

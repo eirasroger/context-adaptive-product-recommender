@@ -7,6 +7,8 @@ import random
 from dataclasses import dataclass, field, replace
 from typing import Sequence
 
+from ingest.scenarios import weighted_choice
+
 HEALTH_WEIGHTS = {"h0": 0.05, "h1": 0.35, "h2": 0.35, "h3": 0.10, "h4": 0.08, "h5": 0.05, "h6": 0.02}
 #: Share of products whose health status is unknown, so labels and the model see missing values often.
 HEALTH_MISSING_SHARE = 0.2
@@ -112,10 +114,6 @@ LIMITS_PER_KG = {
     "mer": (0.0, 1.05),
     "hwd": (0.0, 1.05),
 }
-
-def weighted_choice(rng: random.Random, weights: dict):
-    return rng.choices(list(weights), weights=list(weights.values()))[0]
-
 
 def mass_law_reduction(surface_mass: float) -> float:
     """Airborne sound reduction of a single leaf by the CTE DB-HR mass law."""

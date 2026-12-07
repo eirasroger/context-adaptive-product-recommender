@@ -7,7 +7,7 @@ const start = (category: string): Shortlist => ({
   category,
   contexts: [],
   stakeholders: ["someone"],
-  columns: blankColumns(),
+  columns: blankColumns(2),
 });
 
 describe("switchCategory", () => {

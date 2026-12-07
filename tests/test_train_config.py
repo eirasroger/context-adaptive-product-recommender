@@ -7,7 +7,6 @@ import yaml
 
 from db import release as release_module
 from db.models import RegistryRelease
-from db.session import session_factory
 from train.config import TrainConfig
 from train.run import resolve_registry
 
@@ -15,17 +14,11 @@ CONFIG_DIR = Path(__file__).resolve().parents[1] / "train" / "configs"
 
 
 @pytest.fixture
-def released(tmp_path):
+def released(tmp_path, fresh_seeded):
     """Its own database with two releases, kept apart from the shared seeded session."""
     from db.models import Stakeholder
-    from db.seed import seed
-    from db.session import create_all, create_db_engine
 
-    engine = create_db_engine(tmp_path / "registry.db")
-    create_all(engine)
-    session = session_factory(engine)()
-    seed(session)
-    session.flush()
+    session = fresh_seeded()
 
     release_module.create_release(session, "9.0.0", "", mirror_dir=tmp_path / "m0")
     # Release content hashes are unique.
@@ -40,7 +33,7 @@ def released(tmp_path):
 
     yield session
     session.close()
-    engine.dispose()
+    session.get_bind().dispose()
 
 
 def test_a_config_without_a_version_follows_the_newest_release(released):

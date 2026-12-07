@@ -14,14 +14,12 @@ from core.registry import Registry
 from db import release
 from db.models import ComparisonSet
 from db.seed import seed
-from db.session import create_db_engine, db_path, session_scope
+from db.session import JOINT_DB_PATH, create_db_engine, db_path, session_scope
 from ingest import split
 from ingest.facade import ingest as facade
 from ingest.partition import ingest as partition
 from ingest.generators import run as control
 from ingest.generators.writer import write_cases
-
-JOINT_DB = Path("data/joint.db")
 
 
 def copy_corpus(source: Path, target: Path) -> None:
@@ -73,7 +71,7 @@ def main() -> None:
     parser.add_argument("--labels", choices=("llm", "rule"), default="llm", help="which facade labels to ingest")
     args = parser.parse_args()
 
-    building = JOINT_DB.with_name(f"{JOINT_DB.stem}.building{JOINT_DB.suffix}")
+    building = JOINT_DB_PATH.with_name(f"{JOINT_DB_PATH.stem}.building{JOINT_DB_PATH.suffix}")
     copy_corpus(db_path(), building)
     print(f"copied {db_path()} to {building}")
 
@@ -101,9 +99,9 @@ def main() -> None:
 
     engine.dispose()
     for suffix in ("-wal", "-shm"):
-        Path(f"{JOINT_DB}{suffix}").unlink(missing_ok=True)
-    building.replace(JOINT_DB)
-    print(f"replaced {JOINT_DB}")
+        Path(f"{JOINT_DB_PATH}{suffix}").unlink(missing_ok=True)
+    building.replace(JOINT_DB_PATH)
+    print(f"replaced {JOINT_DB_PATH}")
 
 
 if __name__ == "__main__":

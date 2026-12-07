@@ -1,4 +1,4 @@
-"""Training configuration, loaded from YAML and saved with each run."""
+"""Training configuration: the defaults are the baseline, a YAML file names what differs, and each run saves the whole."""
 
 from __future__ import annotations
 
@@ -8,12 +8,14 @@ from typing import Any
 
 import yaml
 
+from db.session import JOINT_DB_PATH
+
 
 @dataclass
 class OptimConfig:
-    learning_rate: float = 3e-4
+    learning_rate: float = 6e-4
     weight_decay: float = 0.01
-    batch_size: int = 128
+    batch_size: int = 256
     epochs: int = 30
     warmup_steps: int = 300
     grad_clip: float = 1.0
@@ -52,7 +54,7 @@ class ArchConfig:
 @dataclass
 class TrainConfig:
     name: str = "default"
-    db: str | None = None
+    db: str = JOINT_DB_PATH.as_posix()
     #: None follows the newest release, resolved at run time and recorded with the run.
     registry_version: str | None = None
     snapshot: str | None = None

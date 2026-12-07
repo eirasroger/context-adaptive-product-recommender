@@ -1,8 +1,5 @@
 import type { components } from "./api/schema";
 
-export const MAX_COLUMNS = 5;
-export const MIN_COLUMNS = 2;
-
 export type Column = {
   id: number;
   name: string;
@@ -51,7 +48,7 @@ export function freeColour(existing: readonly Column[]): number {
 export const blankColumn = (existing: readonly Column[]) =>
   column(freeName(existing.map((c) => c.name)), freeColour(existing));
 
-export function blankColumns(count = MIN_COLUMNS): Column[] {
+export function blankColumns(count: number): Column[] {
   const columns: Column[] = [];
   while (columns.length < count) columns.push(blankColumn(columns));
   return columns;
@@ -60,8 +57,8 @@ export function blankColumns(count = MIN_COLUMNS): Column[] {
 export const isFilled = (column: Column) =>
   Object.keys(column.values).length > 0 || Object.keys(column.levels).length > 0;
 
-export const isScorable = (shortlist: Shortlist) =>
-  shortlist.columns.filter(isFilled).length >= MIN_COLUMNS;
+export const isScorable = (shortlist: Shortlist, fewest: number) =>
+  shortlist.columns.filter(isFilled).length >= fewest;
 
 export function withEntry(
   entries: Record<string, string>,

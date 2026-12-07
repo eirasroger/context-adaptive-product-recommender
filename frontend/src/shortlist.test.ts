@@ -6,7 +6,7 @@ const names = (columns: { name: string }[]) => columns.map((c) => c.name);
 
 describe("new options", () => {
   it("start as Option A and Option B", () => {
-    expect(names(blankColumns())).toEqual(["Option A", "Option B"]);
+    expect(names(blankColumns(2))).toEqual(["Option A", "Option B"]);
   });
 
   it("take the letter a removed option freed, never repeating one in use", () => {

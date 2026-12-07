@@ -135,8 +135,7 @@ uvicorn app:app
 ```bash
 pip install -r requirements-dev.txt
 
-python -m alembic upgrade head          # the registry
-python -m db.seed && python -m db.validate
+python -m db.seed && python -m db.validate   # the registry
 python -m db.release 0.1.0
 
 python -m ingest.adapters.concrete_v1 <scenarios.json> <labels.json>   # concrete

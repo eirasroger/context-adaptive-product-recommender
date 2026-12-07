@@ -5,10 +5,7 @@ from types import SimpleNamespace
 import pytest
 from sqlalchemy import select
 
-from core import registry as registry_module
 from db.models import ComparisonSet, DataSource, DatasetSplit
-from db.seed import seed
-from db.session import create_all, create_db_engine, session_factory
 from eval.metrics import strata_of
 from ingest import gaps
 from ingest.partition import label
@@ -18,18 +15,8 @@ CATEGORY = "indoor_partition"
 
 
 @pytest.fixture(scope="module")
-def session(tmp_path_factory):
-    engine = create_db_engine(tmp_path_factory.mktemp("gaps") / "registry.db")
-    create_all(engine)
-    session = session_factory(engine)()
-    seed(session)
-    session.commit()
-    return session
-
-
-@pytest.fixture(scope="module")
-def registry(session):
-    return registry_module.from_session(session, version="seeded")
+def session(fresh_seeded):
+    return fresh_seeded()
 
 
 def _product(registry, key: str) -> dict:

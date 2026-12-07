@@ -28,7 +28,6 @@ def _round_with_two_sent_scenarios(tmp_path):
         labels_file="labels.json",
         brief_source=tmp_path / "brief.md",
         examples_source=tmp_path / "examples.yaml",
-        letters="AB",
     )
     scenarios = [
         {"id": sid, "contexts": [], "stakeholders": [], "alternatives": [{"id_prod": "p1"}, {"id_prod": "p2"}]}

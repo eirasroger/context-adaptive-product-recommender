@@ -3,7 +3,6 @@ runs/
 docs/
 tests/
 registry/
-db/migrations/
 experiments/
 frontend/node_modules/
 frontend/dist/

@@ -12,7 +12,7 @@ from core import registry as registry_module
 from core.prepare import load_or_prepare
 from db import release as release_module
 from db.models import RegistryRelease
-from db.session import create_db_engine, db_path, session_scope
+from db.session import create_db_engine, session_scope
 from eval import behavioural, report as report_module
 from model import checkpoint as checkpoint_module
 from snapshot.build import SNAPSHOT_ROOT, build
@@ -133,7 +133,6 @@ def trained_context_limits(prepared) -> dict[str, int]:
 
 def execute(config: TrainConfig, behavioural_suite: bool = True) -> tuple[Path, dict]:
     """Train, evaluate and save one run; the run directory and its results."""
-    config.db = str(config.db or db_path())
     engine = create_db_engine(config.db)
     with session_scope(engine) as session:
         registry, registry_blob = resolve_registry(config, session)

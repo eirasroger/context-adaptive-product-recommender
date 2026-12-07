@@ -168,7 +168,7 @@ def test_a_category_trained_on_synthetic_labels_is_shown_as_a_preview(client, re
 
 
 def test_the_page_marks_ties_with_the_tolerance_the_evaluation_uses(client):
-    from eval.metrics import TIE_EPSILON
+    from core.scoring import TIE_EPSILON
 
     assert client.get("/api/explore/form").json()["tie_epsilon"] == TIE_EPSILON
 
@@ -262,9 +262,9 @@ def test_the_page_stays_reachable_when_scoring_is_rate_limited(
 
 
 def test_an_oversized_shortlist_is_refused(client, registry, category_key):
-    from serve import limits
+    from core.scoring import MAX_ALTERNATIVES
 
-    payload = _payload(registry, category_key, n=limits.MAX_ALTERNATIVES + 1)
+    payload = _payload(registry, category_key, n=MAX_ALTERNATIVES + 1)
     assert client.post("/api/score", json=payload).status_code == 422
 
 

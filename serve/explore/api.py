@@ -8,7 +8,7 @@ from typing import Any
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 
-from core.scoring import TIE_EPSILON
+from core.scoring import MAX_ALTERNATIVES, MIN_ALTERNATIVES, TIE_EPSILON
 from serve.explore import analysis, compare as compare_module
 from serve.explore.compare import Difference
 from serve.shortlist import ShortlistRequest, checked_contexts, resolve
@@ -87,6 +87,8 @@ class Form(BaseModel):
     tie_epsilon: float = Field(
         description="Score difference below which two alternatives count as tied."
     )
+    min_alternatives: int = Field(description="Fewest alternatives one shortlist may hold.")
+    max_alternatives: int = Field(description="Most alternatives one shortlist may hold, as in every training set.")
     categories: list[FormCategory]
     stakeholders: list[FormStakeholder]
     examples: list[Example] = Field(description="Worked shortlists the page offers to load.")
@@ -196,6 +198,8 @@ def build_router(service_getter, metered: Any) -> APIRouter:
             "registry_version": service.registry_version,
             "snapshot": service.snapshot_hash,
             "tie_epsilon": TIE_EPSILON,
+            "min_alternatives": MIN_ALTERNATIVES,
+            "max_alternatives": MAX_ALTERNATIVES,
             "categories": categories,
             "stakeholders": [
                 {

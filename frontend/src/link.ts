@@ -1,6 +1,6 @@
 import type { Form, ShortlistRequest } from "./api/client";
 import { keepOffered } from "./contexts";
-import { blankColumn, column, MAX_COLUMNS, MIN_COLUMNS, type Shortlist } from "./shortlist";
+import { blankColumn, column, type Shortlist } from "./shortlist";
 
 const FORMAT = "v2";
 /** Links shared before contexts combined carry one context as a string. */
@@ -91,7 +91,7 @@ export function restore(snapshot: Snapshot, form: Form): Restored | null {
   if (stakeholders.length === 0) stakeholders = [fallbackStakeholder.key];
 
   const fields = new Map(category.fields.map((field) => [field.key, field]));
-  const columns = snapshot.alternatives.slice(0, MAX_COLUMNS).map((alternative, index) => {
+  const columns = snapshot.alternatives.slice(0, form.max_alternatives).map((alternative, index) => {
     const values: Entries = {};
     for (const [key, value] of Object.entries(alternative.values)) {
       const field = fields.get(key);
@@ -105,9 +105,9 @@ export function restore(snapshot: Snapshot, form: Form): Restored | null {
     }
     return column(alternative.name, index, values, levels);
   });
-  const extra = snapshot.alternatives.length - MAX_COLUMNS;
-  if (extra > 0) dropped.push(`${extra} alternative${extra === 1 ? "" : "s"} past the ${MAX_COLUMNS}th`);
-  while (columns.length < MIN_COLUMNS) columns.push(blankColumn(columns));
+  const extra = snapshot.alternatives.length - form.max_alternatives;
+  if (extra > 0) dropped.push(`${extra} alternative${extra === 1 ? "" : "s"} past the ${form.max_alternatives}th`);
+  while (columns.length < form.min_alternatives) columns.push(blankColumn(columns));
 
   const notes: string[] = [];
   if (snapshot.registry !== form.registry_version) {

@@ -198,7 +198,7 @@ def test_serving_does_not_import_the_data_stack():
     result = subprocess.run(
         [sys.executable, "-c",
          "import sys, serve.api;"
-         "heavy = {'pandas', 'pyarrow', 'sqlalchemy', 'alembic'};"
+         "heavy = {'pandas', 'pyarrow', 'sqlalchemy'};"
          "found = sorted(m for m in sys.modules if m.split('.')[0] in heavy);"
          "print(','.join(found))"],
         capture_output=True, text=True, timeout=180, cwd=_root(),

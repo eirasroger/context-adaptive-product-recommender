@@ -26,6 +26,10 @@ SCORES = "scores"
 #: Score difference below which two alternatives count as tied.
 TIE_EPSILON = 0.03
 
+#: Products in one shortlist: every training set holds this many, and the service accepts no other.
+MIN_ALTERNATIVES = 2
+MAX_ALTERNATIVES = 5
+
 #: Metadata keys an exported model carries beside its weights.
 REGISTRY_BLOB = "registry_blob"
 REGISTRY_VERSION = "registry_version"

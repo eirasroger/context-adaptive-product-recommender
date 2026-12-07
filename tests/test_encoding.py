@@ -7,7 +7,6 @@ from core.encoding import (
     CHANNEL_INDEX,
     NO_LEVEL,
     AlternativeInput,
-    apply_derivations,
     encode_set,
     normalise_reference,
 )
@@ -184,39 +183,36 @@ def test_ordinal_levels_use_their_declared_position(registry, category_key):
     assert (encoded.level_slots[:, token] != NO_LEVEL).all()
 
 
-def test_derived_indicators_are_computed_from_their_sources(registry, category_key):
+def _derived(registry, category_key):
     category = registry.category(category_key)
-    derived = [
-        key for key in category.token_order if registry.indicator(key).is_derived
-    ]
+    derived = [key for key in category.token_order if registry.indicator(key).is_derived]
     if not derived:
         pytest.skip("no derived indicator in the seeded registry")
+    return derived[0], category.token_order.index(derived[0])
 
-    key = derived[0]
+
+def test_derived_indicators_are_computed_from_their_sources(registry, category_key):
+    key, token = _derived(registry, category_key)
     indicator = registry.indicator(key)
     values = {source: 0.02 * (index + 1) for index, (source, _) in enumerate(indicator.sources)}
-    filled = apply_derivations(
-        registry, category_key, AlternativeInput("a", values)
-    )
-    expected = sum(
-        coefficient * values[source] for source, coefficient in indicator.sources
-    )
-    assert filled.values[key] == pytest.approx(expected)
+    expected = sum(coefficient * values[source] for source, coefficient in indicator.sources)
+    spec = registry.category(category_key).members[key].reference_range
+
+    encoded = encode_set(registry, category_key, [AlternativeInput("a", values)], [], [])
+
+    row = encoded.channels[0, token]
+    assert row[CHANNEL_INDEX["present"]] == 1.0
+    assert row[CHANNEL_INDEX["v_ref"]] == pytest.approx(normalise_reference(expected, spec)[0], abs=1e-6)
 
 
 def test_a_derived_indicator_is_absent_when_a_source_is_missing(registry, category_key):
-    category = registry.category(category_key)
-    derived = [
-        key for key in category.token_order if registry.indicator(key).is_derived
-    ]
-    if not derived:
-        pytest.skip("no derived indicator in the seeded registry")
-
-    key = derived[0]
+    key, token = _derived(registry, category_key)
     sources = registry.indicator(key).sources
     partial = {source: 0.01 for source, _ in sources[:-1]}
-    filled = apply_derivations(registry, category_key, AlternativeInput("a", partial))
-    assert key not in filled.values
+
+    encoded = encode_set(registry, category_key, [AlternativeInput("a", partial)], [], [])
+
+    assert encoded.channels[0, token, CHANNEL_INDEX["present"]] == 0.0
 
 
 def test_encoding_refuses_a_context_the_category_cannot_use(registry, category_key):

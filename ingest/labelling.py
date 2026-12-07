@@ -8,6 +8,7 @@ import json
 import math
 import random
 import re
+from string import ascii_uppercase
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -15,12 +16,11 @@ import yaml
 
 from core import registry as registry_module
 from core.registry import Registry
-from db.session import create_db_engine, session_scope
-from ingest.build import JOINT_DB
+from db.session import JOINT_DB_PATH, create_db_engine, session_scope
 
 
 def open_registry() -> Registry:
-    with session_scope(create_db_engine(JOINT_DB)) as session:
+    with session_scope(create_db_engine(JOINT_DB_PATH)) as session:
         return registry_module.from_session(session)
 
 
@@ -67,7 +67,6 @@ class LabelRound:
     labels_file: str
     brief_source: Path
     examples_source: Path
-    letters: str
 
     @property
     def labelling_dir(self) -> Path:
@@ -113,7 +112,7 @@ class LabelRound:
         shown = [k for k in category.token_order if not registry.indicator(k).is_derived]
         letters: dict[str, str] = {}
         alternatives = []
-        for letter, alternative in zip(self.letters, scenario["alternatives"]):
+        for letter, alternative in zip(ascii_uppercase, scenario["alternatives"]):
             letters[letter] = alternative["id_prod"]
             row = {"id_prod": letter}
             for key in shown:

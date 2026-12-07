@@ -1,5 +1,0 @@
-Alembic migrations for the registry and corpus schema. Set RECOMMENDER_DB to
-migrate a different database file.
-
-    python -m alembic revision --autogenerate -m "what changed"
-    python -m alembic upgrade head

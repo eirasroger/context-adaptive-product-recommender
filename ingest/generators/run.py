@@ -10,13 +10,11 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from core.registry import Registry
+from core.scoring import MAX_ALTERNATIVES, MIN_ALTERNATIVES
 from db.models import ComparisonSet
 from db.session import create_db_engine, session_scope
 from ingest.generators import parametric
 from ingest.generators.writer import GENERATED_SOURCE, write_cases
-
-DEFAULT_MIN_ALTS = 2
-DEFAULT_MAX_ALTS = 5
 
 #: Noise on the indicators held at their ideal, so exact ideals are no shortcut to the label.
 DEFAULT_JITTER = 0.04
@@ -80,8 +78,8 @@ def generate(
     category_key: str,
     indicators: list[str],
     count: int,
-    min_alts: int = DEFAULT_MIN_ALTS,
-    max_alts: int = DEFAULT_MAX_ALTS,
+    min_alts: int = MIN_ALTERNATIVES,
+    max_alts: int = MAX_ALTERNATIVES,
     jitter: float = DEFAULT_JITTER,
     seed: int = 0,
 ) -> list[parametric.ProbeCase]:
@@ -140,8 +138,8 @@ def main() -> None:
         help="restrict to sweepable indicators no control set currently varies",
     )
     parser.add_argument("--count", type=int, default=1000, help="cases per indicator")
-    parser.add_argument("--min-alts", type=int, default=DEFAULT_MIN_ALTS)
-    parser.add_argument("--max-alts", type=int, default=DEFAULT_MAX_ALTS)
+    parser.add_argument("--min-alts", type=int, default=MIN_ALTERNATIVES)
+    parser.add_argument("--max-alts", type=int, default=MAX_ALTERNATIVES)
     parser.add_argument("--jitter", type=float, default=DEFAULT_JITTER)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--source-key", default=GENERATED_SOURCE)

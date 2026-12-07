@@ -13,6 +13,7 @@ import torch
 from core.dataset import collate
 from core.encoding import encode_set
 from core.registry import Registry
+from core.scoring import TIE_EPSILON
 from ingest.generators import parametric
 
 DEFAULT_STEPS = 9
@@ -22,9 +23,6 @@ MAX_INVERSION_RATE = 0.05
 
 #: Score range a sweep must span before its direction is judged.
 MIN_RESPONSE = 0.01
-
-#: Label gap below which two sweep points count as tied, such as near-equivalent levels.
-TIE_EPSILON = 0.03
 
 PASS = "pass"
 FAIL = "fail"

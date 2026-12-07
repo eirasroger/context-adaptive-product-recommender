@@ -8,26 +8,21 @@ import random
 from pathlib import Path
 
 from core.registry import Registry
-from eval.metrics import SHORTLIST_ACROSS, SHORTLIST_WITHIN
-from ingest import gaps
+from ingest import gaps, scenarios
 from ingest.partition.compose import COMPLETE_PRODUCTS, PLAUSIBLE, PRODUCTS
+from ingest.scenarios import COMBINED_CONTEXT_WEIGHTS, CONTEXT_COUNT_WEIGHTS
 
 CATEGORY_KEY = "indoor_partition"
 DATASET_DIR = Path("data/partition")
 SCENARIOS_FILE = "scenarios.json"
 LLM_LABELS_FILE = "llm_labelled_dataset.json"
+ID_PREFIX = "partition"
 
 #: Partitions of different typologies compete for the same wall in practice, so half the shortlists mix them.
 WITHIN_TYPOLOGY_SHARE = 0.5
-#: How many contexts beside the baseline a set carries; zero means the baseline alone.
-CONTEXT_COUNT_WEIGHTS = {0: 0.2, 1: 0.55, 2: 0.25}
-#: Sets appended for situations where three or four contexts combine.
-COMBINED_CONTEXT_WEIGHTS = {3: 2 / 3, 4: 1 / 3}
 #: Contexts that each describe the space beyond the wall; a partition has one other side.
 OTHER_SIDE = frozenset({"unit_separation", "noisy_neighbour", "unheated_neighbour"})
 MAX_OTHER_SIDE = 2
-STAKEHOLDER_COUNT_WEIGHTS = {1: 0.6, 2: 0.3, 3: 0.1}
-MIN_ALTS, MAX_ALTS = 2, 5
 #: Share of appended sets that carry stretched products.
 STRETCHED_SET_SHARE = 0.5
 #: How far a stretch pushes a value, low or high side drawn evenly; each value moves alone, clipped to PLAUSIBLE.
@@ -49,37 +44,12 @@ STRETCHABLE = (*FACTORS, "acoustic_reduction_pink", *HIGH_SHARE)
 END_OF_LIFE = ("fu_recyc", "fu_incin", "fu_haz", "fu_inert")
 
 
-def _pick(rng: random.Random, weights: dict):
-    return rng.choices(list(weights), weights=list(weights.values()))[0]
+def one_other_side(contexts: list[str]) -> bool:
+    return len(OTHER_SIDE.intersection(contexts)) <= MAX_OTHER_SIDE
 
 
-def situation(rng: random.Random, baseline: str, others: list[str],
-              counts: dict[int, float] = CONTEXT_COUNT_WEIGHTS) -> list[str]:
-    """The baseline alone, or other contexts drawn uniformly; the baseline never joins another."""
-    count = _pick(rng, counts)
-    if count == 0:
-        return [baseline]
-    while True:
-        chosen = rng.sample(others, count)
-        if len(OTHER_SIDE.intersection(chosen)) <= MAX_OTHER_SIDE:
-            return chosen
-
-
-def shortlist(rng: random.Random, pools: dict[str, list[dict]]) -> tuple[str, list[dict]]:
-    size = rng.randint(MIN_ALTS, MAX_ALTS)
-    if rng.random() < WITHIN_TYPOLOGY_SHARE:
-        typology = rng.choice(sorted(pools))
-        return f"{SHORTLIST_WITHIN}:{typology}", rng.sample(pools[typology], size)
-    typologies = [rng.choice(sorted(pools)) for _ in range(size)]
-    while len(set(typologies)) < 2:
-        typologies[rng.randrange(size)] = rng.choice(sorted(pools))
-    chosen: list[dict] = []
-    for typology in typologies:
-        candidate = rng.choice(pools[typology])
-        while candidate in chosen:
-            candidate = rng.choice(pools[typology])
-        chosen.append(candidate)
-    return SHORTLIST_ACROSS, chosen
+def shortlist(rng: random.Random, pools: scenarios.Pools) -> tuple[str, list[dict]]:
+    return scenarios.shortlist(rng, pools, WITHIN_TYPOLOGY_SHARE)
 
 
 def _clip(key: str, value: float) -> float:
@@ -117,54 +87,39 @@ def stretched_shortlist(rng: random.Random, pools: dict[str, list[dict]], extern
 
 
 def drawer(registry: Registry, products: list[dict], stretched_share: float = 0.0,
-           counts: dict[int, float] = CONTEXT_COUNT_WEIGHTS) -> gaps.Draw:
+           counts: dict[int, float] = CONTEXT_COUNT_WEIGHTS) -> scenarios.Draw:
     """Draws one complete scenario from the products under a fresh situation and stakeholders."""
-    pools: dict[str, list[dict]] = {}
-    for product in products:
-        pools.setdefault(product["typology"], []).append(product)
-    category = registry.category(CATEGORY_KEY)
-    baseline = category.default_context_key
-    others = sorted(category.available_contexts - {baseline})
-    stakeholders = sorted(registry.stakeholders)
+    pools = dict(sorted(scenarios.by_typology(products).items()))
 
-    def draw(rng: random.Random, external_id: str) -> dict:
-        contexts = situation(rng, baseline, others, counts)
-        chosen = rng.sample(stakeholders, _pick(rng, STAKEHOLDER_COUNT_WEIGHTS))
+    def draw_shortlist(rng: random.Random, external_id: str) -> tuple[str, list[dict]]:
         if stretched_share and rng.random() < stretched_share:
-            kind, alternatives = stretched_shortlist(rng, pools, external_id)
-        else:
-            kind, alternatives = shortlist(rng, pools)
-        return {"id": external_id, "shortlist": kind, "contexts": contexts,
-                "stakeholders": chosen, "alternatives": alternatives}
+            return stretched_shortlist(rng, pools, external_id)
+        return shortlist(rng, pools)
 
-    return draw
+    return scenarios.drawer(registry, CATEGORY_KEY, draw_shortlist, counts, one_other_side)
 
 
 def synthesise(registry: Registry, products: list[dict], sets: int, seed: int, first: int = 1,
                stretched_share: float = 0.0) -> list[dict]:
     rng = random.Random(seed)
     draw = drawer(registry, products, stretched_share)
-    return [draw(rng, f"partition_{index:06d}") for index in range(first, first + sets)]
+    return [draw(rng, f"{ID_PREFIX}_{index:06d}") for index in range(first, first + sets)]
 
 
 def extend(registry: Registry, path: Path, products: list[dict], sets: int, seed: int) -> None:
     """Append sets after the last one, leaving every existing set as it was."""
-    scenarios = json.loads(path.read_text(encoding="utf-8"))
-    first = 1 + max(int(s["id"].rsplit("_", 1)[1]) for s in scenarios)
-    scenarios += synthesise(registry, products, sets, seed, first, STRETCHED_SET_SHARE)
-    path.write_text(json.dumps(scenarios), encoding="utf-8")
+    current = scenarios.read_scenarios(path)
+    current += synthesise(registry, products, sets, seed, scenarios.next_number(current), STRETCHED_SET_SHARE)
+    scenarios.write_scenarios(path, current)
 
 
 def extend_with_gaps(registry: Registry, path: Path, products: list[dict], sets: int, seed: int,
                      strategy: str, pattern: str | None, twin_share: float,
                      counts: dict[int, float] = CONTEXT_COUNT_WEIGHTS) -> None:
     """Append sets of complete products that each carry deliberate gaps; a share are twins of labelled sets."""
-    scenarios = json.loads(path.read_text(encoding="utf-8"))
-    labels_path = path.with_name(LLM_LABELS_FILE)
-    labelled = {e["id"] for e in json.loads(labels_path.read_text(encoding="utf-8"))} if labels_path.exists() else set()
-    scenarios += gaps.append(registry, CATEGORY_KEY, scenarios, labelled, drawer(registry, products, STRETCHED_SET_SHARE, counts),
-                             "partition", sets, seed, strategy, pattern, twin_share)
-    path.write_text(json.dumps(scenarios), encoding="utf-8")
+    gaps.extend_file(registry, CATEGORY_KEY, path, path.with_name(LLM_LABELS_FILE),
+                     drawer(registry, products, STRETCHED_SET_SHARE, counts), ID_PREFIX, sets, seed, strategy, pattern,
+                     twin_share)
 
 
 def main() -> None:
@@ -198,9 +153,9 @@ def main() -> None:
         return
     if path.exists():
         raise SystemExit(f"{path} exists; labels refer to its scenarios, so it is never rewritten; append with extend")
-    scenarios = synthesise(open_registry(), products, args.sets, args.seed)
-    path.write_text(json.dumps(scenarios), encoding="utf-8")
-    print(f"wrote {len(scenarios)} scenarios to {path}")
+    drawn = synthesise(open_registry(), products, args.sets, args.seed)
+    scenarios.write_scenarios(path, drawn)
+    print(f"wrote {len(drawn)} scenarios to {path}")
 
 
 if __name__ == "__main__":

@@ -10,7 +10,10 @@ from pathlib import Path
 from sqlalchemy import Engine, create_engine, event
 from sqlalchemy.orm import Session, sessionmaker
 
+#: The concrete source corpus, ingested from the published dataset; ingest.build starts from a copy of it.
 DEFAULT_DB_PATH = Path("data/corpus.db")
+#: Every category's corpus, built by ingest.build; training and labelling read it.
+JOINT_DB_PATH = Path("data/joint.db")
 
 ENV_DB_PATH = "RECOMMENDER_DB"
 
@@ -56,7 +59,7 @@ def session_scope(engine: Engine) -> Iterator[Session]:
 
 
 def create_all(engine: Engine) -> None:
-    """Create the schema without migrations, for tests and throwaway databases."""
+    """Create every table the models declare that does not exist yet."""
     from db.models import Base
 
     Base.metadata.create_all(engine)

@@ -57,8 +57,8 @@ def test_snapshot_round_trips_every_case(corpus):
     assert set(prepared.set_provenance) == {"control"}
 
 
-def test_the_two_encoding_paths_agree(corpus):
-    """Training reads core.prepare and serving reads core.encoding."""
+def test_training_and_serving_encode_a_set_alike(corpus):
+    """Training reads a snapshot through core.prepare and serving builds a set by hand; both reach one encoder."""
     registry, prepared, _ = corpus
 
     external_to_case = {}

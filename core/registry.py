@@ -11,6 +11,7 @@ import yaml
 if TYPE_CHECKING:
     from sqlalchemy.orm import Session
 
+#: Category key meaning every category; SQLite would let duplicate NULL keys through.
 WILDCARD = "*"
 SYNTHETIC_PROVENANCE = "synthetic"
 #: Indicator units are shared across categories and name the functional unit with this phrase.

@@ -188,6 +188,16 @@
             "title": "Families",
             "type": "object"
           },
+          "max_alternatives": {
+            "description": "Most alternatives one shortlist may hold, as in every training set.",
+            "title": "Max Alternatives",
+            "type": "integer"
+          },
+          "min_alternatives": {
+            "description": "Fewest alternatives one shortlist may hold.",
+            "title": "Min Alternatives",
+            "type": "integer"
+          },
           "registry_version": {
             "anyOf": [
               {
@@ -227,6 +237,8 @@
           "registry_version",
           "snapshot",
           "tie_epsilon",
+          "min_alternatives",
+          "max_alternatives",
           "categories",
           "stakeholders",
           "examples",

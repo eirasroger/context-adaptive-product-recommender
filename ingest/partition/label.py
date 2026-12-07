@@ -12,7 +12,6 @@ ROUND = LabelRound(
     labels_file=LLM_LABELS_FILE,
     brief_source=Path(__file__).with_name("labelling_brief.md"),
     examples_source=Path(__file__).with_name("labelling_examples.yaml"),
-    letters="ABCDE",
 )
 
 if __name__ == "__main__":

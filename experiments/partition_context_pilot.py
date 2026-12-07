@@ -12,15 +12,20 @@ from typing import Mapping, Sequence
 
 import numpy as np
 import yaml
-from scipy.stats import spearmanr
 
 from experiments.context_influence import (
     BASELINES,
     Candidate,
     assign_chunks,
+    collected,
+    directions,
     influence,
     pair_discordance,
+    render_brief,
     scenario_id,
+    situation_name,
+    status,
+    versions,
 )
 
 SCREENING = Path(__file__).with_name("partition_context_screening.yaml")
@@ -408,23 +413,7 @@ def candidates(record: Mapping, only: Sequence[str] | None = None) -> list[Candi
 
 
 def brief(record: Mapping, only: Sequence[str] | None = None) -> str:
-    baseline = record["baseline"]
-    lines = [f"- {baseline['name']}: {' '.join(baseline['description'].split())}"]
-    lines += [
-        f"- {c.name}: the baseline, except that {c.description[0].lower()}{c.description[1:]}"
-        for c in candidates(record, only)
-    ]
-    return BRIEF_TEMPLATE.read_text(encoding="utf-8").replace("{situations}", "\n".join(lines))
-
-
-def versions(record: Mapping, only: Sequence[str] | None = None) -> list[str]:
-    return [*BASELINES, *(c.key for c in candidates(record, only))]
-
-
-def situation_name(record: Mapping, version: str) -> str:
-    if version in BASELINES:
-        return record["baseline"]["name"]
-    return next(c.name for c in candidates(record) if c.key == version)
+    return render_brief(BRIEF_TEMPLATE, record, candidates(record, only))
 
 
 def shown(product: Mapping) -> dict:
@@ -440,7 +429,8 @@ def write_chunks(directory: Path, count: int, chunks: int, seed: int, only: Sequ
     record = screening()
     products = compose(seed)
     shortlists = sample_shortlists(products, count, seed)
-    keys = versions(record, only)
+    chosen = candidates(record, only)
+    keys = versions(chosen)
     placement = assign_chunks(len(shortlists), len(keys), chunks)
     rng = random.Random(seed + 1)
 
@@ -454,7 +444,7 @@ def write_chunks(directory: Path, count: int, chunks: int, seed: int, only: Sequ
         letters = {letter: a["id_prod"] for letter, a in zip(LETTERS, alternatives)}
         work[chunk].append({
             "scenario_id": sid,
-            "applications": [situation_name(record, version)],
+            "applications": [situation_name(record, chosen, version)],
             "stakeholders": ["Balanced optimizer"],
             "alternatives": [{"id_prod": letter, **shown(a)} for letter, a in zip(LETTERS, alternatives)],
         })
@@ -475,23 +465,6 @@ def write_chunks(directory: Path, count: int, chunks: int, seed: int, only: Sequ
     print(f"{len(products)} products; {len(index)} scenarios ({len(shortlists)} shortlists x {len(keys)} versions) in {chunks} chunks under {directory / 'chunks'}")
 
 
-def collected(directory: Path) -> dict[tuple[int, str], dict[str, float]]:
-    index = json.loads((directory / "index.json").read_text(encoding="utf-8"))
-    prefs: dict[tuple[int, str], dict[str, float]] = {}
-    for path in sorted((directory / "out").glob("chunk_*.json")):
-        for sid, rows in json.loads(path.read_text(encoding="utf-8"))["labels"].items():
-            entry = index.get(sid)
-            if entry is None:
-                continue
-            by_letter = {row["id_prod"]: float(row["pref"]) for row in rows}
-            if set(by_letter) != set(entry["letters"]):
-                continue
-            prefs[(entry["shortlist"], entry["version"])] = {
-                entry["letters"][letter]: pref for letter, pref in by_letter.items()
-            }
-    return prefs
-
-
 def numeric(key: str, value) -> float | None:
     if value is None:
         return None
@@ -502,30 +475,6 @@ def numeric(key: str, value) -> float | None:
     if key == "impact_resistance":
         return IMPACT_POSITIONS[value]
     return float(value)
-
-
-def directions(prefs: Mapping[tuple[int, str], Mapping[str, float]], shortlists: Sequence[Sequence[dict]], version: str) -> dict[str, float]:
-    """Rank correlation, across products, between an indicator's within-shortlist position and the context's preference shift."""
-    pairs: dict[str, list[tuple[float, float]]] = {k: [] for k in SHOWN}
-    for s, alternatives in enumerate(shortlists):
-        if not all((s, v) in prefs for v in (version, *BASELINES)):
-            continue
-        for key in SHOWN:
-            values = {a["id_prod"]: numeric(key, a.get(key)) for a in alternatives}
-            known = [v for v in values.values() if v is not None]
-            if len(known) < 2 or max(known) == min(known):
-                continue
-            low, high = min(known), max(known)
-            for product, value in values.items():
-                if value is None:
-                    continue
-                base = np.mean([prefs[(s, b)][product] for b in BASELINES])
-                pairs[key].append(((value - low) / (high - low), prefs[(s, version)][product] - base))
-    return {
-        key: float(spearmanr(*zip(*rows)).statistic)
-        for key, rows in pairs.items()
-        if len(rows) >= 20 and len({r[1] for r in rows}) > 1
-    }
 
 
 def figure_path(directory: Path) -> Path:
@@ -540,7 +489,7 @@ def analyse(directory: Path) -> None:
     rows = []
     for candidate in candidates(record, pilot_candidates(directory)):
         row = {"context": candidate.key, **influence(prefs, candidate.key, BASELINES)}
-        moved = sorted(directions(prefs, shortlists, candidate.key).items(), key=lambda kv: -abs(kv[1]))
+        moved = sorted(directions(prefs, shortlists, candidate.key, SHOWN, numeric).items(), key=lambda kv: -abs(kv[1]))
         row["drivers"] = "; ".join(f"{k} {v:+.2f}" for k, v in moved[:4])
         rows.append(row)
     noise = [pair_discordance(prefs[(s, BASELINES[0])], prefs[(s, BASELINES[1])])
@@ -558,14 +507,6 @@ def analyse(directory: Path) -> None:
         writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
-
-
-def status(directory: Path) -> None:
-    index = json.loads((directory / "index.json").read_text(encoding="utf-8"))
-    done = set()
-    for path in (directory / "out").glob("chunk_*.json"):
-        done |= set(json.loads(path.read_text(encoding="utf-8"))["labels"])
-    print(f"{len(done & set(index))} of {len(index)} scenarios labelled")
 
 
 def main() -> None:

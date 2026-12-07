@@ -6,7 +6,6 @@ import hashlib
 from datetime import datetime, timezone
 from typing import Iterable, Sequence
 
-from sqlalchemy import insert
 from sqlalchemy.orm import Session
 
 from core.registry import Registry
@@ -21,6 +20,7 @@ from db.models import (
     LabelSet,
     Product,
 )
+from ingest.corpus import insert_rows, next_id
 from ingest.generators.parametric import ProbeCase
 
 GENERATED_SOURCE = "generated_control"
@@ -41,13 +41,6 @@ def ensure_source(session: Session, key: str = GENERATED_SOURCE, note: str = "")
     session.flush()
 
 
-def _next_id(session: Session, model) -> int:
-    from sqlalchemy import func, select
-
-    highest = session.execute(select(func.max(model.id))).scalar()
-    return 1 if highest is None else int(highest) + 1
-
-
 def write_cases(
     session: Session,
     registry: Registry,
@@ -59,9 +52,9 @@ def write_cases(
     ensure_source(session, source_key)
     now = datetime.now(timezone.utc).isoformat()
 
-    product_id = _next_id(session, Product)
-    set_id = _next_id(session, ComparisonSet)
-    label_set_id = _next_id(session, LabelSet)
+    product_id = next_id(session, Product)
+    set_id = next_id(session, ComparisonSet)
+    label_set_id = next_id(session, LabelSet)
 
     products, values, sets, members = [], [], [], []
     set_contexts, set_stakeholders, label_sets, labels = [], [], [], []
@@ -182,8 +175,7 @@ def write_cases(
         (LabelSet, label_sets),
         (Label, labels),
     ):
-        for start in range(0, len(rows), 5_000):
-            session.execute(insert(model.__table__), rows[start : start + 5_000])
+        insert_rows(session, model, rows)
 
     return {
         "comparison_sets": len(sets),

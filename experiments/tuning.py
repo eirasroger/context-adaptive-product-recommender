@@ -102,13 +102,13 @@ def cost(config) -> float:
 def shared_snapshot(config_path: Path) -> str:
     """The config's split built once and its prepared cache warmed, so the runs only read; its hash."""
     from core.prepare import load_or_prepare
-    from db.session import create_db_engine, db_path, session_scope
+    from db.session import create_db_engine, session_scope
     from snapshot.build import build
     from train.config import TrainConfig
     from train.run import resolve_registry
 
     config = TrainConfig.load(config_path)
-    with session_scope(create_db_engine(str(config.db or db_path()))) as session:
+    with session_scope(create_db_engine(config.db)) as session:
         registry, _ = resolve_registry(config, session)
         snapshot, directory = build(
             session, config.split_key, config.registry_version,

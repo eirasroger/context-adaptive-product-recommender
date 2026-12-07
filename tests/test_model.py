@@ -247,7 +247,8 @@ def test_assertion_summary_counts_every_verdict(registry, category_key):
 
 
 def test_a_swap_between_near_ties_is_not_a_failure():
-    from eval.behavioural import TIE_EPSILON, count_inversions
+    from core.scoring import TIE_EPSILON
+    from eval.behavioural import count_inversions
 
     expected = [0.20, 0.60, 0.900, 0.910]
     swapped = [0.20, 0.60, 0.910, 0.900]

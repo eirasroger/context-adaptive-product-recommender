@@ -1,7 +1,7 @@
 import random
 from collections import Counter
 
-from ingest.facade.synthesise import CONTEXT_COUNT_WEIGHTS, situation
+from ingest.scenarios import COMBINED_CONTEXT_WEIGHTS, CONTEXT_COUNT_WEIGHTS, situation
 
 BASELINE = "baseline"
 OTHERS = ["cold", "hot", "noisy", "tall", "wildfire", "seismic", "boundary"]
@@ -49,7 +49,7 @@ def test_extending_keeps_every_existing_set_and_appends_combined_contexts(regist
     (tmp_path / synthesise.SCENARIOS_FILE).write_text(json.dumps(existing), encoding="utf-8")
     (tmp_path / synthesise.LABELS_FILE).write_text(json.dumps([{"id": "synthetic_000001"}]), encoding="utf-8")
 
-    synthesise.extend(registry, tmp_path, sets=40, seed=0, counts=synthesise.COMBINED_CONTEXT_WEIGHTS)
+    synthesise.extend(registry, tmp_path, sets=40, seed=0, counts=COMBINED_CONTEXT_WEIGHTS)
 
     scenarios = json.loads((tmp_path / synthesise.SCENARIOS_FILE).read_text(encoding="utf-8"))
     labels = json.loads((tmp_path / synthesise.LABELS_FILE).read_text(encoding="utf-8"))

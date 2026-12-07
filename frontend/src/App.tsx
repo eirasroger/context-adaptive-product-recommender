@@ -98,7 +98,7 @@ export function App() {
       }
       setDraft(unscored(restored.shortlist));
       setLinkNotice(note(restored.notes.join(" ")));
-      if (isScorable(restored.shortlist)) await score(restored.shortlist);
+      if (isScorable(restored.shortlist, loaded.min_alternatives)) await score(restored.shortlist);
     },
     [score],
   );
@@ -199,7 +199,7 @@ export function App() {
 
   runScore.current = () => {
     if (scoring) return;
-    if (!isScorable(draft.shortlist)) {
+    if (!isScorable(draft.shortlist, form.min_alternatives)) {
       setStatus(failure("Fill in at least two alternatives before scoring."));
       return;
     }
@@ -299,6 +299,7 @@ export function App() {
           <Grid
             category={category}
             families={form.families}
+            maxAlternatives={form.max_alternatives}
             columns={draft.shortlist.columns}
             filling={filling}
             onColumns={(columns: Column[]) => edit({ columns })}
@@ -433,7 +434,7 @@ function Footer({ form }: { form: Form }) {
 function shortlistFor(form: Form, key: string, stakeholders: string[]): Shortlist {
   const category = form.categories.find((c) => c.key === key);
   if (!category) throw new Error(`the registry has no category ${key}`);
-  return { category: key, contexts: [], stakeholders, columns: blankColumns() };
+  return { category: key, contexts: [], stakeholders, columns: blankColumns(form.min_alternatives) };
 }
 
 function defaultShortlist(form: Form): Shortlist {

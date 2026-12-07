@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 
 from core.encoding import AlternativeInput
 from core.registry import CategorySpec, Registry
-from serve import limits
+from core.scoring import MAX_ALTERNATIVES, MIN_ALTERNATIVES
 
 
 class AlternativePayload(BaseModel):
@@ -42,8 +42,8 @@ class ShortlistRequest(BaseModel):
         "category's max_stakeholders from /api/explore/form.",
     )
     alternatives: list[AlternativePayload] = Field(
-        min_length=limits.MIN_ALTERNATIVES,
-        max_length=limits.MAX_ALTERNATIVES,
+        min_length=MIN_ALTERNATIVES,
+        max_length=MAX_ALTERNATIVES,
         description="The shortlist to rank.",
     )
 

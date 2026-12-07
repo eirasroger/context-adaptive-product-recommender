@@ -4,13 +4,14 @@ import { flushSync } from "react-dom";
 import type { FormCategory, FormField } from "../api/client";
 import { groupedByFamily } from "../fields";
 import { rangeBound, seriesColour, stagger, unitText } from "../format";
-import { blankColumn, type Column, MAX_COLUMNS, withEntry } from "../shortlist";
+import { blankColumn, type Column, withEntry } from "../shortlist";
 import type { TipContent } from "./Tip";
 import { GROW_MS, prefersStill, SHRINK_MS, useColumnMotion } from "./useColumnMotion";
 
 type Props = {
   category: FormCategory;
   families: Record<string, string>;
+  maxAlternatives: number;
   columns: Column[];
   onColumns: (columns: Column[]) => void;
   onTip: (tip: TipContent | null) => void;
@@ -21,7 +22,7 @@ type Props = {
 /** A removed column's content fades for this long before its width starts to close. */
 const FADE_MS = 110;
 
-export function Grid({ category, families, columns, onColumns, onTip, filling = false }: Props) {
+export function Grid({ category, families, maxAlternatives, columns, onColumns, onTip, filling = false }: Props) {
   const table = useRef<HTMLTableElement>(null);
   const addButton = useRef<HTMLButtonElement>(null);
   const names = useRef(new Map<number, HTMLTextAreaElement>());
@@ -48,7 +49,7 @@ export function Grid({ category, families, columns, onColumns, onTip, filling = 
 
   const replace = (index: number, column: Column) =>
     onColumns(columns.map((c, i) => (i === index ? column : c)));
-  const full = columns.length >= MAX_COLUMNS;
+  const full = columns.length >= maxAlternatives;
   const moving = arriving !== null || leaving !== null;
   const fields = groupedByFamily(category.fields);
 
@@ -131,7 +132,7 @@ export function Grid({ category, families, columns, onColumns, onTip, filling = 
               disabled={full}
               title={
                 full
-                  ? `${MAX_COLUMNS} alternatives is the widest shortlist the model was trained on`
+                  ? `${maxAlternatives} alternatives is the widest shortlist the model was trained on`
                   : "Add another alternative to compare"
               }
               onClick={add}

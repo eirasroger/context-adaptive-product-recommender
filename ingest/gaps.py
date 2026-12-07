@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import copy
 import random
-from typing import Callable, Iterable, Sequence
+from pathlib import Path
+from typing import Iterable, Sequence
 
 from core.registry import Registry
 from eval.metrics import SHORTLIST_GAPS
+from ingest.scenarios import Draw, labelled_ids, next_number, read_scenarios, write_scenarios
 
 RANDOM, TARGETED, MIXED = "random", "targeted", "mixed"
 STRATEGIES = (RANDOM, TARGETED, MIXED)
@@ -20,9 +22,6 @@ SAME_FOR_ALL = "same_for_all"
 PATTERN_WEIGHTS = {ONE_VALUE: 0.3, SEVERAL_VALUES: 0.2, ONE_EACH: 0.2, MANY: 0.15, SAME_FOR_ALL: 0.15}
 SEVERAL = (2, 4)
 MANY_PER_PRODUCT = (2, 5)
-
-Draw = Callable[[random.Random, str], dict]
-
 
 def kind(base: str) -> str:
     return f"{SHORTLIST_GAPS}:{base}"
@@ -150,7 +149,7 @@ def append(
     keeps its labelled original exactly.
     """
     rng = random.Random(seed)
-    first = 1 + max(int(s["id"].rsplit("_", 1)[1]) for s in scenarios)
+    first = next_number(scenarios)
     twinned = {s["twin_of"] for s in scenarios if "twin_of" in s}
     originals = [s for s in scenarios if s["id"] in labelled and s["id"] not in twinned and "gaps" not in s]
     twin_count = round(sets * twin_share)
@@ -170,6 +169,26 @@ def append(
                 raise ValueError(f"{external_id} was drawn with values unknown, {blanks}; draw from complete products")
         added.append(hide(registry, category_key, complete, rng, strategy, pattern))
     return added
+
+
+def extend_file(
+    registry: Registry,
+    category_key: str,
+    scenarios_path: Path,
+    labels_path: Path,
+    draw: Draw,
+    id_prefix: str,
+    sets: int,
+    seed: int,
+    strategy: str,
+    pattern: str | None,
+    twin_share: float,
+) -> None:
+    """Append sets with deliberate gaps to a scenarios file; twins copy scenarios the labels file covers."""
+    scenarios = read_scenarios(scenarios_path)
+    scenarios += append(registry, category_key, scenarios, labelled_ids(labels_path), draw, id_prefix, sets, seed,
+                        strategy, pattern, twin_share)
+    write_scenarios(scenarios_path, scenarios)
 
 
 def add_arguments(parser) -> None:

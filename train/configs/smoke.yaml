@@ -1,4 +1,4 @@
-# Fast sanity run. Not a result.
+# Fast sanity run on a smaller model. Not a result.
 name: smoke
 arch:
   dim: 64
@@ -6,4 +6,3 @@ arch:
   comparator_blocks: 1
 optim:
   epochs: 1
-  batch_size: 256

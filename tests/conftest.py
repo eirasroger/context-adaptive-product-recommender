@@ -3,7 +3,7 @@ from __future__ import annotations
 import pytest
 
 from core import registry as registry_module
-from db.seed import seed
+from db.seed import SEED_DIR, seed
 from db.session import create_all, create_db_engine, session_factory
 
 
@@ -21,6 +21,21 @@ def seeded(engine):
     seed(session)
     session.commit()
     return session
+
+
+@pytest.fixture(scope="session")
+def fresh_seeded(tmp_path_factory):
+    """A seeded database of a test's own, for a test that writes to it."""
+
+    def make(seed_dir=SEED_DIR):
+        engine = create_db_engine(tmp_path_factory.mktemp("fresh") / "registry.db")
+        create_all(engine)
+        session = session_factory(engine)()
+        seed(session, seed_dir)
+        session.commit()
+        return session
+
+    return make
 
 
 @pytest.fixture(scope="session")

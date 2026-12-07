@@ -138,10 +138,10 @@ def quality_of(
     normalised, _ = normalise_reference(float(value), spec)
 
     if spec.shape != "monotone":
-        from core.encoding import _ideal_distance
+        from core.encoding import ideal_distance
 
-        distance = _ideal_distance(normalised, spec)
-        return 1.0 if distance is None else max(0.0, 1.0 - 2.0 * distance)
+        distance = ideal_distance(normalised, spec)
+        return 1.0 if distance is None else max(0.0, 1.0 - 2.0 * float(distance))
 
     if direction > 0:
         return normalised

@@ -2,7 +2,7 @@ from pathlib import Path
 
 import yaml
 
-from ingest.partition.epd_search import curated, layer_of
+from ingest.partition.epd_search import VOCABULARY, curated
 
 REFERENCE = Path(__file__).resolve().parents[1] / "ingest" / "partition" / "reference_systems.yaml"
 TYPOLOGIES = {"t1", "t2", "t3", "gypsum_block"}
@@ -42,11 +42,11 @@ def test_every_reference_cost_names_a_known_source_and_splits_within_its_total()
 
 
 def test_layer_names_in_several_languages_find_their_layer():
-    assert layer_of("Rigips Metallprofile CW") == "steel_profile"
-    assert layer_of("Lana di roccia per pareti") == "mineral_wool"
-    assert layer_of("Carreau de plâtre Placo") == "gypsum_block"
-    assert layer_of("KS-ISO Kalksandstein") == "calcium_silicate"
-    assert layer_of("Floor screed") is None
+    assert VOCABULARY.classify("Rigips Metallprofile CW") == "steel_profile"
+    assert VOCABULARY.classify("Lana di roccia per pareti") == "mineral_wool"
+    assert VOCABULARY.classify("Carreau de plâtre Placo") == "gypsum_block"
+    assert VOCABULARY.classify("KS-ISO Kalksandstein") == "calcium_silicate"
+    assert VOCABULARY.classify("Floor screed") is None
 
 
 def test_curation_drops_products_a_partition_cannot_use():

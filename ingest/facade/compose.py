@@ -17,8 +17,8 @@ from ingest.epd.layers import (
     mass_law_reduction,
     number,
     per_unit,
-    weighted_choice,
 )
+from ingest.scenarios import weighted_choice
 
 CANDIDATES = Path("data/facade/epd/candidates.csv")
 #: Products with every value known, drawn by rounds with deliberate gaps.

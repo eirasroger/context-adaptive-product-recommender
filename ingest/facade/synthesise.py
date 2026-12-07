@@ -8,34 +8,26 @@ from pathlib import Path
 from typing import Callable, Sequence
 
 from core.registry import Registry
-from eval.metrics import SHORTLIST_ACROSS, SHORTLIST_UNUSUAL, SHORTLIST_WITHIN
-from ingest import gaps
-from ingest.generators import parametric
+from eval.metrics import SHORTLIST_UNUSUAL
+from ingest import gaps, scenarios
 from ingest.facade import compose, variants
+from ingest.generators import parametric
+from ingest.scenarios import COMBINED_CONTEXT_WEIGHTS, CONTEXT_COUNT_WEIGHTS
 
 CATEGORY_KEY = "facade_system"
 DATASET_DIR = Path("data/facade")
 SCENARIOS_FILE = "frozen_dataset.json"
 LABELS_FILE = "labelled_dataset.json"
 LLM_LABELS_FILE = "llm_labelled_dataset.json"
+ID_PREFIX = "synthetic"
 
 PRODUCTS_PER_TYPOLOGY = 2_000
 WITHIN_TYPOLOGY_SHARE = 0.75
-#: How many contexts beside the baseline a set carries; zero means the baseline alone.
-CONTEXT_COUNT_WEIGHTS = {0: 0.2, 1: 0.55, 2: 0.25}
-#: Sets appended for situations where three or four contexts genuinely combine.
-COMBINED_CONTEXT_WEIGHTS = {3: 2 / 3, 4: 1 / 3}
-STAKEHOLDER_COUNT_WEIGHTS = {1: 0.6, 2: 0.3, 3: 0.1}
-MIN_ALTS, MAX_ALTS = 2, 5
 #: Share of variants that sit beside the product they vary, so the levers are the only difference.
 PAIRED_VARIANT_SHARE = 0.5
 
 MISSING_QUALITY = 0.3
 LABEL_CONFIDENCE = 0.8
-
-
-def _pick(rng: random.Random, weights: dict):
-    return rng.choices(list(weights), weights=list(weights.values()))[0]
 
 
 def stakeholder_priority(registry: Registry, stakeholder_key: str, indicator_key: str) -> float:
@@ -96,29 +88,28 @@ def rule_labels(utilities: Sequence[float], rng: random.Random) -> list[float]:
     return labels
 
 
-def situation(
-    rng: random.Random, baseline: str, others: Sequence[str], counts: dict[int, float] = CONTEXT_COUNT_WEIGHTS
-) -> list[str]:
-    """The baseline alone, or other contexts drawn uniformly; the baseline never joins another."""
-    count = _pick(rng, counts)
-    return [baseline] if count == 0 else rng.sample(list(others), count)
+def shortlist(rng: random.Random, pools: scenarios.Pools) -> tuple[str, list[dict]]:
+    return scenarios.shortlist(rng, pools, WITHIN_TYPOLOGY_SHARE)
 
 
-def shortlist(rng: random.Random, pools: dict[str, list[dict]]) -> tuple[str, list[dict]]:
-    size = rng.randint(MIN_ALTS, MAX_ALTS)
-    if rng.random() < WITHIN_TYPOLOGY_SHARE:
-        typology = rng.choice(list(pools))
-        return f"{SHORTLIST_WITHIN}:{typology}", rng.sample(pools[typology], size)
-    typologies = [rng.choice(list(pools)) for _ in range(size)]
-    while len(set(typologies)) < 2:
-        typologies[rng.randrange(size)] = rng.choice(list(pools))
-    chosen: list[dict] = []
-    for typology in typologies:
-        candidate = rng.choice(pools[typology])
-        while candidate in chosen:
-            candidate = rng.choice(pools[typology])
-        chosen.append(candidate)
-    return SHORTLIST_ACROSS, chosen
+def drawer(registry: Registry, pools: scenarios.Pools, counts: dict[int, float] = CONTEXT_COUNT_WEIGHTS,
+           draw_shortlist: Callable[[random.Random, scenarios.Pools, str], tuple[str, list[dict]]] | None = None,
+           ) -> scenarios.Draw:
+    """Draws one scenario from these products by typology under a fresh situation and stakeholders."""
+    pick = draw_shortlist or (lambda rng, products, _: shortlist(rng, products))
+    return scenarios.drawer(registry, CATEGORY_KEY, lambda rng, external_id: pick(rng, pools, external_id), counts)
+
+
+def rule_label(registry: Registry, rng: random.Random, scenario: dict) -> dict:
+    alternatives = scenario["alternatives"]
+    utilities = [utility(registry, alt, scenario["contexts"], scenario["stakeholders"]) for alt in alternatives]
+    return {
+        "id": scenario["id"],
+        "labelled_alternatives": [
+            {"id_prod": alt["id_prod"], "pref": pref, "conf": LABEL_CONFIDENCE, "reason": "Synthetic rule label."}
+            for alt, pref in zip(alternatives, rule_labels(utilities, rng))
+        ],
+    }
 
 
 def synthesise(
@@ -132,40 +123,13 @@ def synthesise(
         ]
         for typology in compose.TYPOLOGIES
     }
-    category = registry.category(CATEGORY_KEY)
-    baseline = category.default_context_key
-    others = sorted(category.available_contexts - {baseline})
-    stakeholders = sorted(registry.stakeholders)
-
-    scenarios, labels = [], []
+    draw = drawer(registry, pools)
+    drawn, labels = [], []
     for index in range(sets):
-        chosen_contexts = situation(rng, baseline, others)
-        chosen_stakeholders = rng.sample(stakeholders, _pick(rng, STAKEHOLDER_COUNT_WEIGHTS))
-        kind, alternatives = shortlist(rng, pools)
-        scenario, label = _scenario(
-            registry, rng, f"synthetic_{index + 1:06d}", kind, alternatives, chosen_contexts, chosen_stakeholders
-        )
-        scenarios.append(scenario)
-        labels.append(label)
-    return scenarios, labels
-
-
-def _scenario(
-    registry: Registry, rng: random.Random, external_id: str, kind: str, alternatives: list[dict],
-    contexts: list[str], stakeholders: list[str],
-) -> tuple[dict, dict]:
-    utilities = [utility(registry, alt, contexts, stakeholders) for alt in alternatives]
-    return (
-        {"id": external_id, "shortlist": kind, "contexts": contexts, "stakeholders": stakeholders,
-         "alternatives": alternatives},
-        {
-            "id": external_id,
-            "labelled_alternatives": [
-                {"id_prod": alt["id_prod"], "pref": pref, "conf": LABEL_CONFIDENCE, "reason": "Synthetic rule label."}
-                for alt, pref in zip(alternatives, rule_labels(utilities, rng))
-            ],
-        },
-    )
+        scenario = draw(rng, f"{ID_PREFIX}_{index + 1:06d}")
+        drawn.append(scenario)
+        labels.append(rule_label(registry, rng, scenario))
+    return drawn, labels
 
 
 def unusual_shortlist(rng: random.Random, pools: dict[str, list[dict]], external_id: str) -> tuple[str, list[dict]]:
@@ -192,35 +156,27 @@ def extend_unusual(registry: Registry, directory: Path, sets: int, seed: int) ->
 
 def _append(
     registry: Registry, directory: Path, sets: int, seed: int, counts: dict[int, float],
-    draw: Callable[[random.Random, dict[str, list[dict]], str], tuple[str, list[dict]]],
+    draw_shortlist: Callable[[random.Random, scenarios.Pools, str], tuple[str, list[dict]]],
 ) -> int:
     scenarios_path, labels_path = directory / SCENARIOS_FILE, directory / LABELS_FILE
-    scenarios = json.loads(scenarios_path.read_text(encoding="utf-8"))
-    labels = json.loads(labels_path.read_text(encoding="utf-8"))
-    products = product_pools(scenarios)
-
-    category = registry.category(CATEGORY_KEY)
-    others = sorted(category.available_contexts - {category.default_context_key})
-    stakeholders = sorted(registry.stakeholders)
+    current = scenarios.read_scenarios(scenarios_path)
+    labels = scenarios.read_scenarios(labels_path)
+    draw = drawer(registry, product_pools(current), counts, draw_shortlist)
     rng = random.Random(seed)
-    first = 1 + max(int(s["id"].rsplit("_", 1)[1]) for s in scenarios)
+    first = scenarios.next_number(current)
     for index in range(first, first + sets):
-        external_id = f"synthetic_{index:06d}"
-        contexts = situation(rng, category.default_context_key, others, counts)
-        chosen = rng.sample(stakeholders, _pick(rng, STAKEHOLDER_COUNT_WEIGHTS))
-        kind, alternatives = draw(rng, products, external_id)
-        scenario, label = _scenario(registry, rng, external_id, kind, alternatives, contexts, chosen)
-        scenarios.append(scenario)
-        labels.append(label)
-    scenarios_path.write_text(json.dumps(scenarios), encoding="utf-8")
-    labels_path.write_text(json.dumps(labels), encoding="utf-8")
+        scenario = draw(rng, f"{ID_PREFIX}_{index:06d}")
+        current.append(scenario)
+        labels.append(rule_label(registry, rng, scenario))
+    scenarios.write_scenarios(scenarios_path, current)
+    scenarios.write_scenarios(labels_path, labels)
     return sets
 
 
-def product_pools(scenarios: list[dict]) -> dict[str, list[dict]]:
+def product_pools(drawn: list[dict]) -> scenarios.Pools:
     """Every composed product in the dataset by typology, variants and sets with deliberate gaps left out."""
     pools: dict[str, dict[str, dict]] = {}
-    for scenario in scenarios:
+    for scenario in drawn:
         if "gaps" in scenario:
             continue
         for alternative in scenario["alternatives"]:
@@ -229,54 +185,30 @@ def product_pools(scenarios: list[dict]) -> dict[str, list[dict]]:
     return {typology: list(found.values()) for typology, found in sorted(pools.items())}
 
 
-def drawer(registry: Registry, products: dict[str, list[dict]]) -> gaps.Draw:
-    """Draws one scenario from these products by typology under a fresh situation and stakeholders."""
-    category = registry.category(CATEGORY_KEY)
-    others = sorted(category.available_contexts - {category.default_context_key})
-    stakeholders = sorted(registry.stakeholders)
-
-    def draw(rng: random.Random, external_id: str) -> dict:
-        contexts = situation(rng, category.default_context_key, others)
-        chosen = rng.sample(stakeholders, _pick(rng, STAKEHOLDER_COUNT_WEIGHTS))
-        kind, alternatives = shortlist(rng, products)
-        return {"id": external_id, "shortlist": kind, "contexts": contexts, "stakeholders": chosen,
-                "alternatives": alternatives}
-
-    return draw
-
-
 def extend_with_gaps(registry: Registry, directory: Path, complete: list[dict], sets: int, seed: int,
                      strategy: str, pattern: str | None, twin_share: float) -> int:
     """Append sets of complete products that each carry deliberate gaps; a share are twins of labelled sets."""
-    scenarios_path, labels_path = directory / SCENARIOS_FILE, directory / LLM_LABELS_FILE
-    scenarios = json.loads(scenarios_path.read_text(encoding="utf-8"))
-    labelled = {e["id"] for e in json.loads(labels_path.read_text(encoding="utf-8"))} if labels_path.exists() else set()
-    pools: dict[str, list[dict]] = {}
-    for product in complete:
-        pools.setdefault(product["typology"], []).append(product)
-    scenarios += gaps.append(registry, CATEGORY_KEY, scenarios, labelled, drawer(registry, pools), "synthetic",
-                             sets, seed, strategy, pattern, twin_share)
-    scenarios_path.write_text(json.dumps(scenarios), encoding="utf-8")
+    gaps.extend_file(registry, CATEGORY_KEY, directory / SCENARIOS_FILE, directory / LLM_LABELS_FILE,
+                     drawer(registry, scenarios.by_typology(complete)), ID_PREFIX, sets, seed, strategy, pattern,
+                     twin_share)
     return sets
 
 
 def write(
     registry: Registry, library: compose.Library, directory: Path, sets: int, seed: int = 0
 ) -> tuple[Path, Path]:
-    scenarios, labels = synthesise(registry, library, sets, seed)
+    drawn, labels = synthesise(registry, library, sets, seed)
     directory.mkdir(parents=True, exist_ok=True)
     scenarios_path, labels_path = directory / SCENARIOS_FILE, directory / LABELS_FILE
-    scenarios_path.write_text(json.dumps(scenarios), encoding="utf-8")
-    labels_path.write_text(json.dumps(labels), encoding="utf-8")
+    scenarios.write_scenarios(scenarios_path, drawn)
+    scenarios.write_scenarios(labels_path, labels)
     return scenarios_path, labels_path
 
 
 def main() -> None:
     import argparse
 
-    from core import registry as registry_module
-    from db.session import create_db_engine, session_scope
-    from ingest.build import JOINT_DB
+    from ingest.labelling import open_registry
 
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     commands = parser.add_subparsers(dest="command", required=True)
@@ -289,8 +221,7 @@ def main() -> None:
     gapped = commands.add_parser("gaps", help="append sets that each carry deliberate gaps")
     gaps.add_arguments(gapped)
     args = parser.parse_args()
-    with session_scope(create_db_engine(JOINT_DB)) as session:
-        registry = registry_module.from_session(session)
+    registry = open_registry()
     if args.command == "unusual":
         added = extend_unusual(registry, DATASET_DIR, args.sets, args.seed)
     elif args.command == "gaps":

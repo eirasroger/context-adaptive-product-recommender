@@ -7,6 +7,7 @@ import random
 from typing import Callable
 
 from ingest.facade import compose
+from ingest.scenarios import weighted_choice
 
 #: Thermal resistance of the wall around the insulation, m2K/W, as compose builds each typology.
 BASE_RESISTANCE = {"sandwich_panel": 0.0, "etics": 0.4, "ventilated": 0.4, "precast": 0.1, "masonry": 0.6}
@@ -175,7 +176,7 @@ def change_cladding(values: dict, rng: random.Random) -> None:
     old_mass = max(values["surface_mass"] - substrate_mass(values) - 15.0, 5.0)
     kind = rng.choice([k for k in compose.CLADDING if k != "precast"])
     fire, typical_mass, _ = compose.CLADDING[kind]
-    values["fire_reaction"] = compose.weighted_choice(rng, fire)
+    values["fire_reaction"] = weighted_choice(rng, fire)
     values["surface_mass"] += typical_mass - old_mass
 
 

@@ -15,6 +15,8 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
+from core.registry import WILDCARD
+
 # SQLite cannot drop or alter an unnamed constraint.
 NAMING_CONVENTION = {
     "ix": "ix_%(column_0_label)s",
@@ -24,8 +26,6 @@ NAMING_CONVENTION = {
     "pk": "pk_%(table_name)s",
 }
 
-#: Category key meaning every category; SQLite would let duplicate NULL keys through.
-WILDCARD = "*"
 
 
 class Base(DeclarativeBase):

@@ -7,11 +7,10 @@ prefixes, health as an ordinal level, and cost as three separate values.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 from datetime import datetime, timezone
 from pathlib import Path
-from sqlalchemy import insert
+
 from sqlalchemy.orm import Session
 
 from db.models import (
@@ -29,6 +28,7 @@ from db.models import (
     Stakeholder,
 )
 from db.session import create_db_engine, session_scope
+from ingest.corpus import IngestError, file_hash, insert_rows, next_id
 
 ADAPTER_VERSION = "concrete_v1.1"
 CATEGORY_KEY = "concrete"
@@ -44,24 +44,8 @@ ORDINAL_FIELDS = {"health": "h"}
 
 NON_INDICATOR_FIELDS = {"id_prod", "c"}
 
-CHUNK = 5_000
-
 #: What to do when the source labels one alternative twice with different scores.
 DUPLICATE_POLICIES = ("fail", "first", "drop_set")
-
-
-class IngestError(Exception):
-    pass
-
-
-def file_hash(*paths: Path) -> str:
-    digest = hashlib.sha256()
-    for path in sorted(paths):
-        digest.update(path.name.encode("utf-8"))
-        with path.open("rb") as handle:
-            for block in iter(lambda: handle.read(1 << 20), b""):
-                digest.update(block)
-    return digest.hexdigest()
 
 
 def classify_provenance(external_id: str) -> tuple[str, str | None]:
@@ -200,9 +184,9 @@ def ingest(
     label_sets: list[dict] = []
     labels: list[dict] = []
 
-    product_id = _next_id(session, Product)
-    set_id = _next_id(session, ComparisonSet)
-    label_set_id = _next_id(session, LabelSet)
+    product_id = next_id(session, Product)
+    set_id = next_id(session, ComparisonSet)
+    label_set_id = next_id(session, LabelSet)
     unknown_fields: set[str] = set()
     missing_labels = 0
     duplicate_sets = 0
@@ -359,14 +343,14 @@ def ingest(
             "inputs without anyone reviewing it."
         )
 
-    _bulk(session, ComparisonSet, sets)
-    _bulk(session, Product, products)
-    _bulk(session, ComparisonSetMember, members)
-    _bulk(session, ComparisonSetStakeholder, set_stakeholders)
-    _bulk(session, ComparisonSetContext, set_contexts)
-    _bulk(session, IndicatorValue, values)
-    _bulk(session, LabelSet, label_sets)
-    _bulk(session, Label, labels)
+    insert_rows(session, ComparisonSet, sets)
+    insert_rows(session, Product, products)
+    insert_rows(session, ComparisonSetMember, members)
+    insert_rows(session, ComparisonSetStakeholder, set_stakeholders)
+    insert_rows(session, ComparisonSetContext, set_contexts)
+    insert_rows(session, IndicatorValue, values)
+    insert_rows(session, LabelSet, label_sets)
+    insert_rows(session, Label, labels)
 
     return {
         "comparison_sets": len(sets),
@@ -401,16 +385,6 @@ def _labeller(provenance: str, generator: str | None) -> str:
     return "llm_published"
 
 
-def _next_id(session: Session, model) -> int:
-    from sqlalchemy import func, select
-
-    highest = session.execute(select(func.max(model.id))).scalar()
-    return 1 if highest is None else int(highest) + 1
-
-
-def _bulk(session: Session, model, rows: list[dict]) -> None:
-    for start in range(0, len(rows), CHUNK):
-        session.execute(insert(model.__table__), rows[start : start + CHUNK])
 
 
 def main() -> None:
