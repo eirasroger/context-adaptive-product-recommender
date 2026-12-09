@@ -36,24 +36,24 @@
       }
     },
     "overall": {
-      "band_placement": 0.015971363157094798,
-      "gap_fidelity": 0.040519491212622424,
-      "gap_fidelity_se": 0.0005266729035565786,
-      "n_alternatives": 53049,
-      "n_sets": 15176,
-      "pointwise_mae": 0.0281840693205595,
-      "tie_tolerant_tau": 0.9230204035494263,
-      "top1_agreement": 0.9232340537691092,
-      "top1_regret": 0.007438916738528482
+      "band_placement": 0.01594954404942645,
+      "gap_fidelity": 0.040779850192850506,
+      "gap_fidelity_se": 0.0005293476583331742,
+      "n_alternatives": 53412,
+      "n_sets": 15281,
+      "pointwise_mae": 0.028362305834889412,
+      "tie_tolerant_tau": 0.9226947368421052,
+      "top1_agreement": 0.9228453635233296,
+      "top1_regret": 0.007707283584385531
     }
   },
-  "model_bytes": 2497291,
-  "model_sha256": "d77208959a1bcc6d33dd300e23033546b9273191b54d5ed7c9a83b56ebbfc8e2",
-  "notes": "Concrete and facade systems; facade labels from language-model agents.",
-  "promoted_at": "2026-12-03T14:32:12.672681+00:00",
+  "model_bytes": 2497355,
+  "model_sha256": "da8768a3a6988c1c1fa1473a188989d194f674d00241c1521c9868b046a8b93e",
+  "notes": "Every category; labels from language-model agents, the published concrete dataset and control cases.",
+  "promoted_at": "2026-12-09T09:48:11.957911+00:00",
   "registry_content_hash": "60796dbb5b2e1b04b829265ef156ab5a83250d53dbeab39b2add410e374a6b6a",
   "registry_version": "0.7.2",
-  "run": "baseline-20261203T142440Z",
-  "snapshot_hash": "db90daa7f60ae28983569e44ffe034dacc6842f4e3058f352641200b63c6a226",
+  "run": "baseline-20261209T094034Z",
+  "snapshot_hash": "313fa9aa64d115f2116374ba38bfbf624a1f5e65817352550a182630911c67bd",
   "split_key": "default"
 }

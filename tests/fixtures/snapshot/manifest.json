@@ -1,7 +1,7 @@
 {
-  "content_hash": "64e8c53258258d0c9326a037ab1dc14f2e87d65fa958e26ff892cb148556dfdc",
-  "created_at": "2026-12-03T14:24:35.820386+00:00",
-  "derived_from": "db90daa7f60ae28983569e44ffe034dacc6842f4e3058f352641200b63c6a226",
+  "content_hash": "e5b592c56cd156e76ac270c074516496310c530c2df8ea9caa64e5b6bb6a7a9c",
+  "created_at": "2026-12-09T09:40:30.695642+00:00",
+  "derived_from": "313fa9aa64d115f2116374ba38bfbf624a1f5e65817352550a182630911c67bd",
   "filter_spec": {
     "categories": null,
     "folds": [
@@ -14,8 +14,8 @@
   "registry_content_hash": "60796dbb5b2e1b04b829265ef156ab5a83250d53dbeab39b2add410e374a6b6a",
   "registry_version": "0.7.2",
   "row_counts": {
-    "members": 53049,
-    "sets": 15176,
-    "values": 1057550
+    "members": 53412,
+    "sets": 15281,
+    "values": 1064447
   }
 }
