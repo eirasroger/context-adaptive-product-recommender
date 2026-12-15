@@ -276,9 +276,10 @@ def test_serving_requirements_cover_what_serving_imports():
 
 
 def test_every_third_party_import_is_declared():
-    """A package installed for another reason hides a missing requirement until a clean build."""
+    """A package installed for another reason hides a missing requirement until a clean build. Gitignored files never ship."""
     import ast
     import re
+    import subprocess
     import sys
     from importlib.metadata import packages_distributions
 
@@ -301,10 +302,12 @@ def test_every_third_party_import_is_declared():
 
     distributions = packages_distributions()
 
+    shipped = subprocess.run(
+        ["git", "ls-files", "--cached", "--others", "--exclude-standard", "*.py"],
+        cwd=root, capture_output=True, text=True, check=True,
+    ).stdout.split()
     undeclared: dict[str, str] = {}
-    for path in sorted(root.rglob("*.py")):
-        if "__pycache__" in path.parts:
-            continue
+    for path in sorted(root / name for name in shipped):
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             if isinstance(node, ast.Import):
                 modules = [alias.name.split(".")[0] for alias in node.names]

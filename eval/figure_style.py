@@ -2,16 +2,18 @@
 
 from __future__ import annotations
 
-SURFACE = "#fcfcfb"
-INK = "#0b0b0b"
-INK_SECONDARY = "#52514e"
-INK_MUTED = "#898781"
-GRID = "#e1e0d9"
-POSITIVE = "#2a78d6"
-NEGATIVE = "#e34948"
-NEUTRAL = "#f0efec"
-#: Categorical hues in fixed order; validated for colour-vision deficiency on SURFACE.
-SERIES = ("#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#4a3aa7", "#e34948")
+SURFACE = "#ffffff"
+INK = "#1a1a1a"
+INK_SECONDARY = "#404040"
+INK_MUTED = "#7f7f7f"
+GRID = "#d9d9d9"
+POSITIVE = "#1f4e79"
+NEGATIVE = "#9e2a2b"
+NEUTRAL = "#f2f2f2"
+#: Tint of POSITIVE, for filled areas such as learned components in diagrams.
+POSITIVE_TINT = "#dce6f0"
+#: Categorical hues in fixed order: muted, print-safe and distinct under colour-vision deficiency.
+SERIES = ("#1f4e79", "#c55a11", "#548235", "#7f6000", "#5b3f86", "#2e75b6", "#9e2a2b", "#595959")
 
 
 def pyplot():
@@ -22,8 +24,7 @@ def pyplot():
     import matplotlib.pyplot as plt
 
     plt.rcParams.update({
-        "font.family": "serif",
-        "font.serif": ["Times New Roman", "Times", "Nimbus Roman", "DejaVu Serif"],
+        "font.family": "Times New Roman",
         "mathtext.fontset": "stix",
         "font.size": 9,
         "figure.facecolor": SURFACE,
