@@ -1,4 +1,4 @@
-"""The manuscript's figures, drawn at the text width into docs/figures as fig1 to fig4: PNG at 600 dpi, PDF, and SVG for Word."""
+"""The manuscript's figures, drawn at the text width into docs/figures as fig1 to fig5: PNG at 600 dpi, PDF, and SVG for Word."""
 
 from __future__ import annotations
 
@@ -9,7 +9,8 @@ from pathlib import Path
 from matplotlib.lines import Line2D
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
-from eval.figure_style import GRID, INK, INK_MUTED, INK_SECONDARY, NEUTRAL, POSITIVE, POSITIVE_TINT, SERIES, SURFACE, pyplot
+from experiments import validation
+from eval.figure_style import GRID, INK, INK_MUTED, INK_SECONDARY, NEUTRAL, POSITIVE, POSITIVE_TINT, SURFACE, blues, pyplot
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = Path(__file__).resolve().parent / "figures"
@@ -202,7 +203,7 @@ def context_pilot_figure(plt):
         DROPPED: dict(color=INK_MUTED, markerfacecolor=SURFACE),
     }
     fig, axes = plt.subplots(1, 2, figsize=(PAGE_WIDTH_IN, 3.1), sharex=True)
-    for ax, (category, (filename, names)) in zip(axes, PILOTS.items()):
+    for letter, ax, (category, (filename, names)) in zip("abc", axes, PILOTS.items()):
         rows = pilot_rows(filename, names)
         for position, (label, status, value, low, high) in enumerate(rows):
             style = styles[status]
@@ -214,7 +215,7 @@ def context_pilot_figure(plt):
         ax.axvline(0, color=INK_MUTED, linewidth=0.7)
         ax.grid(axis="x", color=GRID, linewidth=0.5)
         ax.set_axisbelow(True)
-        ax.set_title(category, fontsize=9, color=INK, loc="left")
+        ax.set_title(f"({letter}) {category}", fontsize=9, color=INK, loc="left")
         ax.set_xlabel("Excess pair discordance", fontsize=8)
         ax.tick_params(axis="x", labelsize=8)
     handles = [Line2D([], [], marker="o", linestyle="-", linewidth=1.0, markersize=4.2, markeredgecolor=style["color"],
@@ -234,17 +235,18 @@ def training_figure(plt):
     history = shipped_history()
     epochs = [entry["epoch"] for entry in history]
     fig, (overall, by_source) = plt.subplots(1, 2, figsize=(PAGE_WIDTH_IN, 2.6))
-    overall.plot(epochs, [entry["train_loss"] for entry in history], color=SERIES[0], linewidth=1.2, label="Training")
-    overall.plot(epochs, [entry["val_loss"] for entry in history], color=SERIES[1], linewidth=1.2, label="Validation")
+    training, validation = blues(2)
+    overall.plot(epochs, [entry["train_loss"] for entry in history], color=training, linewidth=1.2, label="Training")
+    overall.plot(epochs, [entry["val_loss"] for entry in history], color=validation, linewidth=1.2, label="Validation")
     overall.set_ylabel("Loss", fontsize=8)
     overall.set_title("(a) Total loss", fontsize=9, loc="left", color=INK)
     sources = (("control", "Control"), ("llm", "Language model"), ("expert", "Expert"))
     finals = {key: history[-1]["by_provenance"][key] for key, _ in sources}
-    for colour, (key, label) in zip(SERIES, sources):
+    for colour, (key, label) in zip(blues(len(sources)), sources):
         losses = [entry["by_provenance"][key] for entry in history]
         by_source.plot(epochs, losses, color=colour, linewidth=1.2)
         crowded_above = any(finals[key] < other < 2 * finals[key] for other in finals.values())
-        by_source.text(epochs[-1], losses[-1] / 1.3 if crowded_above else losses[-1] * 1.3, label, color=colour,
+        by_source.text(epochs[-1], losses[-1] / 1.3 if crowded_above else losses[-1] * 1.3, label, color=INK,
                        fontsize=8, ha="right", va="top" if crowded_above else "bottom")
     by_source.set_yscale("log")
     by_source.set_ylabel("Training pointwise loss", fontsize=8)
@@ -267,6 +269,7 @@ def main() -> None:
         ("fig2", architecture_figure),
         ("fig3", context_pilot_figure),
         ("fig4", training_figure),
+        ("fig5", validation.figure),
     )
     for name, draw in drawings:
         fig = draw(plt)

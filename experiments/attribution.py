@@ -18,8 +18,8 @@ from core.dataset import collate
 from core.encoding import AlternativeInput, encode_set
 from core.registry import Registry
 from eval.figure_style import (
-    GRID, INK, INK_MUTED, INK_SECONDARY, NEGATIVE, NEUTRAL, POSITIVE, SERIES, SURFACE,
-    pyplot, title as figure_title,
+    GRID, INK, INK_MUTED, INK_SECONDARY, NEGATIVE, NEUTRAL, POSITIVE, SURFACE,
+    blues, ink_on, pyplot, title as figure_title,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -257,8 +257,8 @@ def load_shortlists(
     ]
 
 
-#: Health is masked as a veto, so the family would show fire reaction in some categories and nothing in concrete.
-UNSHARED_FAMILY = "health_safety"
+#: With health masked as a veto, the family holds only safety indicators such as fire reaction.
+NAMES_WITHOUT_HEALTH = {"health_safety": "Safety"}
 
 
 def vetoes(registry: Registry) -> dict[str, str]:
@@ -388,7 +388,7 @@ def family_shares(
     plt = pyplot()
 
     families = sorted(families_by_key, key=lambda k: families_by_key[k].sort_order)
-    colours = dict(zip(families, SERIES))
+    colours = dict(zip(families, blues(len(families))))
     present = {
         registry.indicator(e.indicator).family_key
         for _, effects, _, _ in groups
@@ -403,7 +403,7 @@ def family_shares(
         gridspec_kw={"height_ratios": heights},
     )
     fig.subplots_adjust(left=0.27, right=0.97, top=0.76, bottom=0.06, hspace=0.35)
-    for ax, (heading, effects, conditions, labels) in zip(np.atleast_1d(axes), groups):
+    for letter, ax, (heading, effects, conditions, labels) in zip("abc", np.atleast_1d(axes), groups):
         for y, condition in enumerate(conditions):
             totals = {f: 0.0 for f in families}
             for e in effects:
@@ -416,7 +416,8 @@ def family_shares(
                 rows_out.append({"group": heading, "condition": condition, "family": family, "share": round(share, 4)})
                 ax.barh(y, share, left=left, height=0.62, color=colours[family], edgecolor=SURFACE, linewidth=2)
                 if share >= 0.09:
-                    ax.text(left + share / 2, y, f"{share:.0%}", ha="center", va="center", fontsize=8, color=INK)
+                    ax.text(left + share / 2, y, f"{share:.0%}", ha="center", va="center", fontsize=8,
+                            color=ink_on(colours[family]))
                 left += share
         ax.set_yticks(range(len(conditions)), [labels[c] for c in conditions])
         ax.invert_yaxis()
@@ -425,7 +426,7 @@ def family_shares(
         ax.tick_params(length=0)
         for side in ("left", "bottom"):
             ax.spines[side].set_visible(False)
-        ax.set_title(heading, loc="left", fontsize=9, color=INK_SECONDARY, pad=4)
+        ax.set_title(f"({letter}) {heading}", loc="left", fontsize=9, color=INK_SECONDARY, pad=4)
 
     handles = [plt.Rectangle((0, 0), 1, 1, color=colours[f]) for f in families]
     fig.legend(
@@ -597,17 +598,17 @@ def run(
             f"Colour: importance times learned direction, over {basis}." + note,
             out / f"{category_key}-by-stakeholder.png",
         )
-        shared = lambda effects: [e for e in effects if registry.indicator(e.indicator).family_key != UNSHARED_FAMILY]
         shares = family_shares(
             registry,
-            families,
+            {key: replace(family, display_name=NAMES_WITHOUT_HEALTH.get(key, family.display_name))
+             for key, family in families.items()},
             [
-                ("By context", shared(shown_by_context), contexts, context_names),
-                ("By stakeholder", shared(shown_by_stakeholder), stakeholders, stakeholder_names),
+                ("By context", shown_by_context, contexts, context_names),
+                ("By stakeholder", shown_by_stakeholder, stakeholders, stakeholder_names),
             ],
             "Share of the score each indicator family accounts for",
-            f"Mean absolute shift when withheld, summed per family, over {basis}. "
-            f"{families[UNSHARED_FAMILY].display_name} is left out in every category.",
+            f"Mean absolute shift when withheld, summed per family, over {basis}."
+            " Health is left out in every category: its hazardous level is a veto.",
             out / f"{category_key}-family-share.png",
         )
         _write_csv(out / f"{category_key}-family-share.csv", shares)
