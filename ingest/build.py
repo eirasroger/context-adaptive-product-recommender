@@ -15,7 +15,7 @@ from db import release
 from db.models import ComparisonSet
 from db.seed import seed
 from db.session import JOINT_DB_PATH, create_db_engine, db_path, session_scope
-from ingest import split
+from ingest import expert_answers, split
 from ingest.facade import ingest as facade
 from ingest.partition import ingest as partition
 from ingest.generators import run as control
@@ -88,6 +88,9 @@ def main() -> None:
         add_controls(session, registry, args.control_count, args.seed)
         for table, count in partition.add_dataset(session, registry).items():
             print(f"  {table:28s} {count:>9,}")
+        for category_key in expert_answers.SOURCES:
+            for table, count in expert_answers.add_dataset(session, registry, category_key).items():
+                print(f"  {category_key} expert {table:28s} {count:>9,}")
 
         empty = sorted(set(registry.categories) - set(set_counts(session)))
         if empty:

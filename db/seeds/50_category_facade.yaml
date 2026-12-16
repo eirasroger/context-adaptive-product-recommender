@@ -160,8 +160,8 @@ category:
     provenance_weights:
       control: 0.4
       synthetic: 0.0
-      llm: 0.6
-      expert: 0.0
+      llm: 0.4
+      expert: 0.2
 
     indicators:
       - {indicator_key: gwp, ref_low: -30.0, ref_high: 300.0}

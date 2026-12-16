@@ -239,10 +239,13 @@ def training_figure(plt):
     overall.set_ylabel("Loss", fontsize=8)
     overall.set_title("(a) Total loss", fontsize=9, loc="left", color=INK)
     sources = (("control", "Control"), ("llm", "Language model"), ("expert", "Expert"))
+    finals = {key: history[-1]["by_provenance"][key] for key, _ in sources}
     for colour, (key, label) in zip(SERIES, sources):
         losses = [entry["by_provenance"][key] for entry in history]
         by_source.plot(epochs, losses, color=colour, linewidth=1.2)
-        by_source.text(epochs[-1], losses[-1] * 1.3, label, color=colour, fontsize=8, ha="right", va="bottom")
+        crowded_above = any(finals[key] < other < 2 * finals[key] for other in finals.values())
+        by_source.text(epochs[-1], losses[-1] / 1.3 if crowded_above else losses[-1] * 1.3, label, color=colour,
+                       fontsize=8, ha="right", va="top" if crowded_above else "bottom")
     by_source.set_yscale("log")
     by_source.set_ylabel("Training pointwise loss", fontsize=8)
     by_source.set_title("(b) By label source", fontsize=9, loc="left", color=INK)

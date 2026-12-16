@@ -22,7 +22,6 @@ type SaveState = { kind: "idle" | "saving" | "saved" | "failed"; detail?: string
 type Study = { code: string; order: Scenario[] };
 
 const WALL_EXTENT = 80;
-const MINUTES_PER_SCENARIO = 2;
 
 const whatItIs = (definition: string) => definition.split(/(?<=\.)\s+(?=[A-Z])/)[0] ?? definition;
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
@@ -462,11 +461,6 @@ function Welcome({ set, pool, failure, busy, onStart }: {
         <div>
           <dt>Scenarios</dt>
           <dd>{total}</dd>
-        </div>
-        <div>
-          <dt>Time</dt>
-          <dd>About {Math.round((total * MINUTES_PER_SCENARIO) / 10) * 10} min</dd>
-          <dd className="x-fact-note">Stop and resume whenever you like</dd>
         </div>
         <div>
           <dt>Privacy</dt>

@@ -67,15 +67,15 @@ experts.
 ## Results
 
 <!-- results:start -->
-The model in `serve/release/` comes from run `baseline-20261209T094034Z` and
-carries registry 0.7.2. On its test shortlists:
+The model in `serve/release/` comes from run `baseline-20261216T093955Z` and
+carries registry 1.0.0. On its test shortlists:
 
 | Test shortlists | Count | Gap fidelity | Pointwise MAE | Band placement | Top-1 agreement | Tie-tolerant rank correlation |
 |---|---|---|---|---|---|---|
-| All | 15,281 | 0.041 | 0.028 | 0.016 | 0.923 | 0.923 |
-| Concrete | 8,231 | 0.045 | 0.031 | 0.017 | 0.908 | 0.912 |
-| Facade system | 3,390 | 0.033 | 0.024 | 0.014 | 0.944 | 0.942 |
-| Indoor partition | 3,660 | 0.038 | 0.027 | 0.016 | 0.937 | 0.930 |
+| All | 15,356 | 0.043 | 0.030 | 0.017 | 0.916 | 0.917 |
+| Concrete | 8,231 | 0.046 | 0.031 | 0.017 | 0.906 | 0.911 |
+| Facade system | 3,427 | 0.038 | 0.027 | 0.015 | 0.932 | 0.928 |
+| Indoor partition | 3,698 | 0.041 | 0.030 | 0.017 | 0.924 | 0.919 |
 
 Behavioural assertions: 2456 of 2456 pass.
 <!-- results:end -->

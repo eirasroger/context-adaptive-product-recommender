@@ -92,7 +92,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("old_run", type=Path)
     parser.add_argument("new_run", type=Path)
-    parser.add_argument("--bootstrap", metavar="CATEGORY", help="also give this category's LLM sets by stratum, with intervals")
+    parser.add_argument("--bootstrap", metavar="CATEGORY", help="also give this category's sets of one provenance by stratum, with intervals")
+    parser.add_argument("--provenance", default="llm", help="the provenance --bootstrap reads")
     parser.add_argument("--resamples", type=int, default=500)
     args = parser.parse_args()
 
@@ -115,10 +116,10 @@ def main() -> None:
 
     if args.bootstrap:
         index = prepared.category_keys.index(args.bootstrap)
-        llm = [s for s in sets if prepared.set_category[s] == index and prepared.set_provenance[s] == "llm"]
+        chosen = [s for s in sets if prepared.set_category[s] == index and prepared.set_provenance[s] == args.provenance]
         rng = np.random.default_rng(0)
         rows = []
-        for name, found in strata_within(prepared, llm).items():
+        for name, found in strata_within(prepared, chosen).items():
             found = np.asarray(found)
             before, after = scored(old_predictions, old_rows, found), scored(new_predictions, new_rows, found)
             changes = []
@@ -129,7 +130,7 @@ def main() -> None:
             rows.append((name, len(found), [
                 f"{b:.3f} → {a:.3f} [{lo:+.3f}, {hi:+.3f}]" for b, a, lo, hi in zip(before, after, low, high)
             ]))
-        print(f"\n{args.bootstrap}, LLM sets; paired bootstrap over sets, {args.resamples} resamples, 95 % interval of the change\n")
+        print(f"\n{args.bootstrap}, {args.provenance} sets; paired bootstrap over sets, {args.resamples} resamples, 95 % interval of the change\n")
         print(table(rows))
 
 

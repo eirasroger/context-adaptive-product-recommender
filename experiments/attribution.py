@@ -257,6 +257,10 @@ def load_shortlists(
     ]
 
 
+#: Health is masked as a veto, so the family would show fire reaction in some categories and nothing in concrete.
+UNSHARED_FAMILY = "health_safety"
+
+
 def vetoes(registry: Registry) -> dict[str, str]:
     """Indicators with a level the registry declares never selectable, with that level's name."""
     return {
@@ -593,15 +597,17 @@ def run(
             f"Colour: importance times learned direction, over {basis}." + note,
             out / f"{category_key}-by-stakeholder.png",
         )
+        shared = lambda effects: [e for e in effects if registry.indicator(e.indicator).family_key != UNSHARED_FAMILY]
         shares = family_shares(
             registry,
             families,
             [
-                ("By context", shown_by_context, contexts, context_names),
-                ("By stakeholder", shown_by_stakeholder, stakeholders, stakeholder_names),
+                ("By context", shared(shown_by_context), contexts, context_names),
+                ("By stakeholder", shared(shown_by_stakeholder), stakeholders, stakeholder_names),
             ],
             "Share of the score each indicator family accounts for",
-            f"Mean absolute shift when withheld, summed per family, over {basis}." + note,
+            f"Mean absolute shift when withheld, summed per family, over {basis}. "
+            f"{families[UNSHARED_FAMILY].display_name} is left out in every category.",
             out / f"{category_key}-family-share.png",
         )
         _write_csv(out / f"{category_key}-family-share.csv", shares)
