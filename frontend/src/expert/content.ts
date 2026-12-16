@@ -20,7 +20,7 @@ export type Scenario = {
   category: string;
   products: string[];
   contexts: string[];
-  stakeholder: string;
+  stakeholders: string[];
 };
 
 export type Shown = Product & { letter: string };

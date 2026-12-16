@@ -1,5 +1,7 @@
 """The held-out validation set: five facades and five partitions composed from named EPDs, and the expert page's data.
 
+The page also carries the labelling scenarios, read from `ingest.expert_labelling`'s file.
+
 The scenarios are a fixed instrument while experts answer them, so their ids, wording and order are declared here.
 """
 
@@ -12,6 +14,7 @@ from functools import cache
 from pathlib import Path
 
 from ingest.epd.layers import Build, Layer, mass_law_reduction, number, per_unit
+from ingest.expert_labelling import SCENARIOS as LABELLING_SCENARIOS
 
 EPD_TABLES = (Path("data/facade/epd/candidates.csv"), Path("data/partition/epd/curated.csv"))
 PRODUCTS = Path("data/expert/holdout_products.json")
@@ -317,8 +320,33 @@ def scenario_grid() -> list[dict]:
         rows += plan["other_stakeholder"]
         for position, (contexts, stakeholder) in enumerate(rows, start=1):
             scenarios.append({"id": f"validation_{category}_{position:02d}", "category": category, "products": shortlist,
-                              "contexts": contexts, "stakeholder": stakeholder})
+                              "contexts": contexts, "stakeholders": [stakeholder]})
     return scenarios
+
+
+TYPOLOGY_TITLES = {
+    "facade_system": {"etics": "External thermal insulation (ETICS)", "ventilated": "Ventilated facade",
+                      "sandwich_panel": "Sandwich panel", "precast": "Precast concrete panel", "masonry": "Masonry wall"},
+    "indoor_partition": {"framed": "Framed partition", "masonry": "Masonry partition",
+                         "lined_masonry": "Lined masonry partition", "double_leaf": "Double-leaf partition"},
+}
+
+
+def labelling_page() -> tuple[dict, list[dict]]:
+    """The labelling scenarios and their products as the page shows them: hidden values left out, titled by typology."""
+    products, scenarios = {}, []
+    for scenario in json.loads(LABELLING_SCENARIOS.read_text(encoding="utf-8")):
+        category = scenario["id"].removeprefix("labelling_").rsplit("_", 1)[0]
+        for product in scenario["alternatives"]:
+            values = {k: v for k, v in product.items() if k not in ("id_prod", "typology", "sources") and v is not None}
+            if all(k in values for k in COST_PARTS):
+                values["cost_total"] = round(sum(values[k] for k in COST_PARTS), 2)
+            products[product["id_prod"]] = {"title": TYPOLOGY_TITLES[category][product["typology"]], "buildUp": "",
+                                            "layers": [], "values": values}
+        scenarios.append({"id": scenario["id"], "category": category,
+                          "products": [p["id_prod"] for p in scenario["alternatives"]],
+                          "contexts": scenario["contexts"], "stakeholders": scenario["stakeholders"]})
+    return products, scenarios
 
 
 def page_product(category: str, product: dict, page: dict) -> tuple[str, dict]:
@@ -337,12 +365,13 @@ def main() -> None:
     PRODUCTS.parent.mkdir(parents=True, exist_ok=True)
     PRODUCTS.write_text(json.dumps(products, indent=1, ensure_ascii=False), encoding="utf-8")
     print(table(products))
+    labelling_products, labelling_scenarios = labelling_page()
     PAGE_DATA.write_text(json.dumps({
         "products": dict([page_product("facade_system", p, FACADE_PAGE) for p in facades]
-                         + [page_product("indoor_partition", p, PARTITION_PAGE) for p in partitions]),
+                         + [page_product("indoor_partition", p, PARTITION_PAGE) for p in partitions]) | labelling_products,
         "situations": SITUATIONS,
         "typical": {category: typical_ranges(category) for category in CORPUS},
-        "scenarios": scenario_grid(),
+        "scenarios": scenario_grid() + labelling_scenarios,
     }, indent=1, ensure_ascii=False), encoding="utf-8")
     print(f"wrote {PRODUCTS} and {PAGE_DATA}")
 

@@ -17,12 +17,12 @@ def study():
     return json.loads(PAGE_DATA.read_text(encoding="utf-8"))
 
 
-def test_every_scenario_names_contexts_and_a_stakeholder_the_registry_offers(study, registry):
+def test_every_scenario_names_contexts_and_stakeholders_the_registry_offers(study, registry):
     for scenario in study["scenarios"]:
         assert SCENARIO.match(scenario["id"]), scenario["id"]
         category = registry.category(scenario["category"])
         assert set(scenario["contexts"]) <= category.available_contexts, scenario["id"]
-        assert scenario["stakeholder"] in registry.stakeholders, scenario["id"]
+        assert scenario["stakeholders"] and set(scenario["stakeholders"]) <= set(registry.stakeholders), scenario["id"]
 
 
 def test_every_situation_line_describes_a_context_of_its_category(study, registry):

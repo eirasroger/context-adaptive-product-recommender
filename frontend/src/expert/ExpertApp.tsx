@@ -95,8 +95,9 @@ function scenarioTitle(form: Form, scenario: Scenario) {
   const category = form.categories.find((c) => c.key === scenario.category)!;
   const shown = scenario.contexts.length > 0 ? scenario.contexts : [category.default_context];
   const situation = shown.map((key) => category.contexts.find((c) => c.key === key)?.display_name ?? key).join(" + ");
-  const stakeholder = form.stakeholders.find((s) => s.key === scenario.stakeholder)?.display_name ?? scenario.stakeholder;
-  return { category, shown, situation, stakeholder };
+  const named = scenario.stakeholders.map((key) => form.stakeholders.find((s) => s.key === key));
+  const stakeholder = named.map((s, i) => s?.display_name ?? scenario.stakeholders[i]).join(" + ");
+  return { category, shown, situation, stakeholder, named };
 }
 
 /** A typed value beside the slider: digits only, capped at 100, committed as you type. */
@@ -290,8 +291,7 @@ function ScenarioScreen({ form, scenario, position, total, response, saveState, 
   onNext: () => void;
   onOverview: () => void;
 }) {
-  const { category, shown, situation, stakeholder } = scenarioTitle(form, scenario);
-  const stakeholderText = form.stakeholders.find((s) => s.key === scenario.stakeholder)?.definition;
+  const { category, shown, situation, stakeholder, named } = scenarioTitle(form, scenario);
   const shortlist = shortlistOf(scenario);
   const letters = shortlist.map((p) => p.letter);
   const [noting, setNoting] = useState(response.note !== "");
@@ -331,7 +331,7 @@ function ScenarioScreen({ form, scenario, position, total, response, saveState, 
         <div>
           <span className="x-kicker">Decision-maker</span>
           <h1>{stakeholder}</h1>
-          <p>{stakeholderText}</p>
+          {named.map((s, i) => <p key={scenario.stakeholders[i]}>{s?.definition}</p>)}
         </div>
       </section>
 
@@ -339,17 +339,26 @@ function ScenarioScreen({ form, scenario, position, total, response, saveState, 
         <div className="x-grid" style={columns}>
           <div className="x-corner">Per {unitText(category.functional_unit_symbol)}, installed</div>
           {shortlist.map((p) => (
-            <div key={p.letter} className="x-head" onMouseMove={explainProduct(p)} onMouseLeave={() => setTip(null)}>
-              <div className="x-figure"><WallIllustration layers={p.layers} extent={WALL_EXTENT} /></div>
+            <div
+              key={p.letter}
+              className="x-head"
+              onMouseMove={p.layers.length > 0 ? explainProduct(p) : undefined}
+              onMouseLeave={() => setTip(null)}
+            >
+              {p.layers.length > 0 && (
+                <div className="x-figure"><WallIllustration layers={p.layers} extent={WALL_EXTENT} /></div>
+              )}
               <div className="x-name-line">
                 <span className="x-letter">{p.letter}</span>
                 <span className="x-title">{p.title}</span>
               </div>
-              <span className="x-buildup">
-                {p.buildUp.split(" · ").map((part) => (
-                  <span key={part}>{part}</span>
-                ))}
-              </span>
+              {p.buildUp && (
+                <span className="x-buildup">
+                  {p.buildUp.split(" · ").map((part) => (
+                    <span key={part}>{part}</span>
+                  ))}
+                </span>
+              )}
             </div>
           ))}
 
@@ -552,11 +561,13 @@ export function ExpertApp() {
     try {
       const saved = await unwrap(api.GET("/api/study/answers", { params: { header: { "x-study-code": code } } }));
       const restored = saved.responses as Record<string, Response>;
-      const next = pool.findIndex((s) => !isComplete(restored[s.id]));
+      const assigned = pool.filter((s) => s.id in restored);
+      const order = set === "labelling" && assigned.length > 0 ? assigned : pool;
+      const next = order.findIndex((s) => !isComplete(restored[s.id]));
       setResponses(restored);
-      setIndex(next === -1 ? pool.length - 1 : next);
+      setIndex(next === -1 ? order.length - 1 : next);
       setFinished(next === -1);
-      setStudy({ code, order: pool });
+      setStudy({ code, order });
     } catch (error) {
       setStartFailure(messageOf(error));
     } finally {
