@@ -36,24 +36,24 @@
       }
     },
     "overall": {
-      "band_placement": 0.01670113623609966,
-      "gap_fidelity": 0.042993826973362514,
-      "gap_fidelity_se": 0.0005404555388010148,
+      "band_placement": 0.016771094596018762,
+      "gap_fidelity": 0.043141741773381016,
+      "gap_fidelity_se": 0.0005393260118819621,
       "n_alternatives": 53681,
       "n_sets": 15356,
-      "pointwise_mae": 0.029768988490104675,
+      "pointwise_mae": 0.029955221340060234,
       "tie_tolerant_tau": 0.9167248457091792,
-      "top1_agreement": 0.9159937483719719,
-      "top1_regret": 0.008347818477665867
+      "top1_agreement": 0.9156030216202136,
+      "top1_regret": 0.00840666841613199
     }
   },
   "model_bytes": 2497355,
-  "model_sha256": "1625696ecef493e092f666794f91d6700c6a2823aa6b38ca776d0b46c7469a74",
-  "notes": "Expert labelling set added; weights control 0.4, llm 0.4, expert 0.2 for facades and partitions. Facade LLM gap fidelity 0.074 -> 0.082 trips the gate by design: weight moved from LLM to expert labels. Expert test sets improve in both categories (gap 0.162 -> 0.147 facade, 0.125 -> 0.108 partition).",
-  "promoted_at": "2026-12-16T09:53:28.777622+00:00",
+  "model_sha256": "208572f72c27b7c893b9404bc912e969c829fee0a1d597c15ea5c933cd21a30f",
+  "notes": "Every category; labels from language-model agents, the published concrete dataset and control cases.",
+  "promoted_at": "2026-12-17T10:54:41.246079+00:00",
   "registry_content_hash": "1acd7537ae6dbb87af78b59d04d7fa9ef8183025e27db4221d46864eb61468b6",
   "registry_version": "1.0.0",
-  "run": "baseline-20261216T093955Z",
-  "snapshot_hash": "89417d29ba4b30a2a2b90d28c04cc2454c49cc581dcdddf3f432ef48a0487685",
+  "run": "baseline-20261217T104711Z",
+  "snapshot_hash": "765e5701feaf6d6136cb434de8b613f29fe85521d61b336abbf37135c9b435dd",
   "split_key": "default"
 }

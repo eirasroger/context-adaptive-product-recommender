@@ -1,4 +1,4 @@
-"""The manuscript's figures, drawn at the text width into docs/figures as fig1 to fig5: PNG at 600 dpi, PDF, and SVG for Word."""
+"""The manuscript's figures, drawn at the text width into docs/figures as fig1 to fig6: PNG at 600 dpi, PDF, and SVG for Word."""
 
 from __future__ import annotations
 
@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = Path(__file__).resolve().parent / "figures"
 RELEASE_MANIFEST = ROOT / "serve" / "release" / "manifest.json"
 PAPER_FIGURES = ROOT / "docs" / "figures"
+SCREENSHOTS = ROOT / "media"
 
 KEPT, ELSEWHERE, DROPPED = "Kept", "Assigned elsewhere", "Dropped"
 #: Pilot decisions, recorded in docs/CONTEXTS.md section 4 and docs/PARTITIONS.md section 8.3.
@@ -261,6 +262,19 @@ def training_figure(plt):
     return fig
 
 
+def interface_figure(plt):
+    """The comparison page as the README screenshots show it: the set-up and shortlist, then the result."""
+    panels = (("inputs.png", "(a) Set-up and shortlist"), ("ranking-by-application.png", "(b) Result and ranking by situation"))
+    images = [plt.imread(SCREENSHOTS / name) for name, _ in panels]
+    fig, axes = plt.subplots(1, 2, figsize=(PAGE_WIDTH_IN, 3.2), width_ratios=[i.shape[1] / i.shape[0] for i in images])
+    for ax, image, (_, title) in zip(axes, images, panels):
+        ax.imshow(image, interpolation="lanczos")
+        ax.set_title(title, fontsize=9, loc="left", color=INK)
+        ax.axis("off")
+    fig.tight_layout(w_pad=1.0)
+    return fig
+
+
 def main() -> None:
     plt = pyplot()
     PAPER_FIGURES.mkdir(parents=True, exist_ok=True)
@@ -270,6 +284,7 @@ def main() -> None:
         ("fig3", context_pilot_figure),
         ("fig4", training_figure),
         ("fig5", validation.figure),
+        ("fig6", interface_figure),
     )
     for name, draw in drawings:
         fig = draw(plt)
