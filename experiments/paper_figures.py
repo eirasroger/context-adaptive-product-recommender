@@ -1,4 +1,4 @@
-"""The manuscript's figures, drawn at the text width into docs/figures as fig1 to fig6: PNG at 600 dpi, PDF, and SVG for Word."""
+"""The manuscript's figures, drawn at the text width into docs/figures as fig1 to fig8: PNG at 600 dpi, PDF, and SVG for Word."""
 
 from __future__ import annotations
 
@@ -10,13 +10,19 @@ from matplotlib.lines import Line2D
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
 from experiments import validation
-from eval.figure_style import GRID, INK, INK_MUTED, INK_SECONDARY, NEUTRAL, POSITIVE, POSITIVE_TINT, SURFACE, blues, pyplot
+from eval.figure_style import GRID, INK, INK_MUTED, INK_SECONDARY, NEGATIVE, NEUTRAL, POSITIVE, POSITIVE_TINT, SURFACE, blues, pyplot
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = Path(__file__).resolve().parent / "figures"
 RELEASE_MANIFEST = ROOT / "serve" / "release" / "manifest.json"
 PAPER_FIGURES = ROOT / "docs" / "figures"
 SCREENSHOTS = ROOT / "media"
+RUNS = ROOT / "runs"
+PRECURSOR_STUDY = sorted(RUNS.glob("generic-vs-precursor-*/comparison.json"))[-1]
+TEST_FRACTION = 0.15
+FIRST_LABELLED_RUN = "baseline-20261116T144421Z"  # earlier runs used a prototype facade corpus (docs/PLAN.md section 10)
+NEW_CATEGORIES = (("facade_system", "Facade system"), ("indoor_partition", "Indoor partition"))
+EFFECT_CATEGORIES = (("concrete", "Concrete"), ("facade_system", "Facade system"), ("indoor_partition", "Indoor partition"))
 
 KEPT, ELSEWHERE, DROPPED = "Kept", "Assigned elsewhere", "Dropped"
 #: Pilot decisions, recorded in docs/CONTEXTS.md section 4 and docs/PARTITIONS.md section 8.3.
@@ -262,6 +268,123 @@ def training_figure(plt):
     return fig
 
 
+def labelling_history() -> list[dict]:
+    """Language-model test strata per category, for each run from the first facade labels to the last before expert labels."""
+    history = []
+    for run in sorted(RUNS.glob("baseline-*")):
+        metrics = run / "metrics.json"
+        if run.name < FIRST_LABELLED_RUN or not metrics.exists():
+            continue
+        strata = json.loads(metrics.read_text(encoding="utf-8"))["stratified"].get("category_provenance", {})
+        if "facade_system/expert" in strata:
+            break
+        history.append({key.split("/")[0]: strata[key] for key in strata if key.endswith("/llm")})
+    return history
+
+
+def labels_of(stratum: dict) -> int:
+    return round(stratum["n_sets"] / TEST_FRACTION / 100) * 100
+
+
+def _error_bars(ax, points: dict, colour: str, label: str) -> None:
+    x = sorted(points)
+    ax.errorbar(x, [points[n]["gap_fidelity"] for n in x], yerr=[1.96 * points[n]["gap_fidelity_se"] for n in x],
+                color=colour, marker="o", markersize=3, linewidth=1.2, capsize=2, label=label)
+
+
+def learning_figure(plt):
+    """(a) Each new category's language-model test error as labels were added; (b) concrete's on its fixed fold."""
+    history = labelling_history()
+    fig, (curves, concrete) = plt.subplots(1, 2, figsize=(PAGE_WIDTH_IN, 2.6))
+    for colour, (key, name) in zip(blues(2), NEW_CATEGORIES):
+        first = {}
+        for entry in history:
+            if key in entry:
+                first.setdefault(labels_of(entry[key]), entry[key])
+        _error_bars(curves, first, colour, name)
+    curves.set_xlabel("Language-model labels in the category", fontsize=8)
+    curves.set_ylabel("Gap fidelity", fontsize=8)
+    curves.set_title("(a) Facade systems and indoor partitions", fontsize=9, loc="left", color=INK)
+
+    reference = json.loads(PRECURSOR_STUDY.read_text(encoding="utf-8"))["llm"]["generic_concrete"]
+    points = {}
+    for entry in history:
+        points.setdefault(sum(labels_of(entry[key]) for key, _ in NEW_CATEGORIES if key in entry), entry["concrete"])
+    _error_bars(concrete, points, blues(2)[0], "Trained with the new categories")
+    concrete.axhline(sum(seed["gap"] for seed in reference.values()) / len(reference),
+                     color=INK_SECONDARY, linewidth=0.8, linestyle="--", label="Trained on concrete alone")
+    concrete.set_xlabel("Language-model labels in the new categories", fontsize=8)
+    concrete.set_ylabel("Gap fidelity", fontsize=8)
+    concrete.set_title("(b) Concrete", fontsize=9, loc="left", color=INK)
+    for ax in (curves, concrete):
+        ax.legend(frameon=False, fontsize=8)
+        ax.tick_params(labelsize=8)
+        ax.grid(color=GRID, linewidth=0.5)
+        ax.set_axisbelow(True)
+    fig.tight_layout(w_pad=2.0)
+    return fig
+
+
+def effects_figure(plt):
+    """Indicator effects by context for each category, from the shipped model's attribution run, on one colour scale."""
+    import textwrap
+
+    import numpy as np
+    from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm
+
+    from experiments import attribution
+    from model import checkpoint as checkpoint_module
+
+    registry = checkpoint_module.load_registry(attribution.CHECKPOINT)
+    families = attribution.family_table(attribution.CHECKPOINT)
+    masked = attribution.vetoes(registry)
+    panels = []
+    for key, name in EFFECT_CATEGORIES:
+        rows = [r for r in csv.DictReader((OUTPUT / f"{key}-by-context.csv").open(encoding="utf-8")) if r["indicator"] not in masked]
+        category = registry.category(key)
+        conditions = list(category.context_presentation)
+        indicators = attribution._indicator_order(registry, families, {r["indicator"] for r in rows})
+        grid = np.full((len(indicators), len(conditions)), np.nan)
+        for row in rows:
+            grid[indicators.index(row["indicator"]), conditions.index(row["condition"])] = float(row["signed"])
+        declared = {
+            (k, c): registry.resolve_direction(key, k, [c])[0]
+            for k in indicators for c in conditions if registry.is_relevant(key, k, [c])
+        }
+        labels = [category.context_presentation[c].display_name for c in conditions]
+        panels.append((name, indicators, conditions, labels, grid, declared))
+    limit = max(float(np.nanmax(np.abs(grid))) for *_, grid, _ in panels)
+    heights = [len(indicators) + 4.2 for _, indicators, *_ in panels]
+    fig, axes = plt.subplots(len(panels), 1, figsize=(PAGE_WIDTH_IN, 0.142 * sum(heights) + 0.5),
+                             gridspec_kw={"height_ratios": heights})
+    cmap = LinearSegmentedColormap.from_list("signed", [NEGATIVE, NEUTRAL, POSITIVE])
+    norm = TwoSlopeNorm(0.0, -limit, limit)
+    for letter, ax, (name, indicators, conditions, labels, grid, declared) in zip("abc", axes, panels):
+        mesh = ax.pcolormesh(grid, cmap=cmap, norm=norm, edgecolors=SURFACE, linewidth=1.2)
+        ax.invert_yaxis()
+        ax.set_yticks(np.arange(len(indicators)) + 0.5, [registry.indicator(k).display_name for k in indicators], fontsize=7)
+        ax.set_xticks(np.arange(len(conditions)) + 0.5,
+                      [textwrap.fill(label, 11, break_long_words=False) for label in labels], fontsize=6.5)
+        ax.tick_params(length=0)
+        for side in ax.spines.values():
+            side.set_visible(False)
+        family_of = [registry.indicator(k).family_key for k in indicators]
+        for index in range(1, len(indicators)):
+            if family_of[index] != family_of[index - 1]:
+                ax.axhline(index, color=INK_MUTED, linewidth=0.6)
+        for (k, c), sign in declared.items():
+            if sign:
+                ax.text(conditions.index(c) + 0.5, indicators.index(k) + 0.5, "+" if sign > 0 else "\u2212",
+                        ha="center", va="center", fontsize=7, color=INK)
+        ax.set_title(f"({letter}) {name}", fontsize=9, loc="left", color=INK)
+    fig.tight_layout(h_pad=0.6, rect=(0, 0.05, 1, 1))
+    bar = fig.colorbar(mesh, cax=fig.add_axes([0.35, 0.018, 0.4, 0.012]), orientation="horizontal")
+    bar.outline.set_visible(False)
+    bar.ax.tick_params(length=0, labelsize=7)
+    bar.set_label("Higher values lower the score  \u2190   \u2192  higher values raise it", fontsize=7)
+    return fig
+
+
 def interface_figure(plt):
     """The comparison page as the README screenshots show it: the set-up and shortlist, then the result."""
     panels = (("inputs.png", "(a) Set-up and shortlist"), ("ranking-by-application.png", "(b) Result and ranking by situation"))
@@ -283,8 +406,10 @@ def main() -> None:
         ("fig2", architecture_figure),
         ("fig3", context_pilot_figure),
         ("fig4", training_figure),
-        ("fig5", validation.figure),
-        ("fig6", interface_figure),
+        ("fig5", learning_figure),
+        ("fig6", effects_figure),
+        ("fig7", validation.figure),
+        ("fig8", interface_figure),
     )
     for name, draw in drawings:
         fig = draw(plt)
