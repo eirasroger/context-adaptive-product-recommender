@@ -7,10 +7,10 @@ import json
 from pathlib import Path
 
 from matplotlib.lines import Line2D
-from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
+from matplotlib.patches import Circle, FancyArrowPatch, FancyBboxPatch, Rectangle
 
 from experiments import validation
-from eval.figure_style import GRID, INK, INK_MUTED, INK_SECONDARY, NEGATIVE, NEUTRAL, POSITIVE, POSITIVE_TINT, SURFACE, blues, pyplot
+from eval.figure_style import BLUES, GRID, INK, INK_MUTED, INK_SECONDARY, NEGATIVE, NEUTRAL, POSITIVE, POSITIVE_TINT, SURFACE, blues, pyplot
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = Path(__file__).resolve().parent / "figures"
@@ -49,21 +49,6 @@ LEARNED_FILL = POSITIVE_TINT
 WHITE = SURFACE
 
 
-def box(ax, x, y, w, h, heading="", lines=(), fill=NEUTRAL, edge=INK_SECONDARY, size=8.5):
-    ax.add_patch(FancyBboxPatch(
-        (x, y), w, h, boxstyle="round,pad=0,rounding_size=0.08", linewidth=0.8,
-        facecolor=fill, edgecolor=edge,
-    ))
-    text = "\n".join(lines)
-    if heading:
-        ax.text(x + w / 2, y + h - 0.12, heading, ha="center", va="top", fontsize=size, fontweight="bold", color=INK)
-        ax.text(x + w / 2, y + h - 0.42, text, ha="center", va="top", fontsize=size - 1, color=INK_SECONDARY,
-                linespacing=1.35)
-    else:
-        ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=size - 1, color=INK_SECONDARY,
-                linespacing=1.35)
-
-
 def arrow(ax, start, end, label="", style="-|>", colour=INK_SECONDARY, rad=0.0, label_offset=(0.0, 0.0), dashed=False):
     ax.add_patch(FancyArrowPatch(
         start, end, arrowstyle=style, mutation_scale=9, linewidth=0.8, color=colour,
@@ -84,112 +69,244 @@ def canvas(plt, width, height, bottom=0.0):
     return fig, ax
 
 
+METHOD_STEPS = (
+    ("Category", ("Functional unit", "Indicators and ranges", "Stakeholders"), "Governing standards,\nEN 15804+A2"),
+    ("Contexts", ("Long list, screening", "Prevalence, pilot", "Expert review"), "Codes, frameworks,\nliterature"),
+    ("Data set", ("Products from EPDs", "Shortlists with gaps", "Three label sources"), "EPD registries,\ncost databases"),
+    ("Training", ("One joint model", "Source-weighted loss"), ""),
+    ("Evaluation", ("Metrics, assertions", "Precursor comparison", "Expert validation", "Regression gate"), ""),
+)
+
+
 def method_figure(plt):
-    fig, ax = canvas(plt, 13.5, 4.15)
-    steps = [
-        ("1. Category", ("Functional unit", "Indicators, directions", "and reference ranges", "Stakeholders"),
-         "Governing standards,\nEN 15804+A2"),
-        ("2. Contexts", ("Long list, screening", "Prevalence", "Influence pilot", "Expert review"),
-         "Building codes,\nframeworks, literature"),
-        ("3. Data set", ("Products from EPDs", "Shortlists with gaps", "Control, language-", "model and expert labels"),
-         "EPD registries,\ncost databases"),
-        ("4. Training", ("One model for", "every category", "Source-weighted loss"), ""),
-        ("5. Evaluation", ("Metrics, assertions", "Precursor comparison", "Expert validation", "Regression gate"), ""),
-    ]
-    width, height, gap, base = 2.5, 1.7, 0.22, 1.25
-    for index, (heading, lines, sources) in enumerate(steps):
-        x = 0.05 + index * (width + gap)
-        learned = index == 3
-        box(ax, x, base, width, height, heading, lines, fill=LEARNED_FILL if learned else NEUTRAL,
-            edge=POSITIVE if learned else INK_SECONDARY, size=8.5)
+    fig, ax = canvas(plt, 13.5, 4.2, bottom=0.1)
+    spacing, first = 2.7, 1.35
+    xs = [first + index * spacing for index in range(len(METHOD_STEPS))]
+    line_y, radius = 2.85, 0.28
+    band_y, band_h = 3.6, 0.42
+
+    block(ax, 0.1, band_y, 13.3, band_h, fill=NEUTRAL, edge=INK_MUTED)
+    label(ax, 6.75, band_y + band_h / 2, "Registry", fontweight="bold")
+
+    for index, (x, (title, items, sources)) in enumerate(zip(xs, METHOD_STEPS)):
+        learned = title == "Training"
+        ax.add_patch(Circle((x, line_y), radius, facecolor=LEARNED_FILL if learned else WHITE,
+                            edgecolor=POSITIVE if learned else INK_SECONDARY, linewidth=0.9, zorder=3))
+        label(ax, x, line_y, str(index + 1), size=9, fontweight="bold", colour=POSITIVE if learned else INK)
         if index:
-            arrow(ax, (x - gap, base + height / 2), (x, base + height / 2))
-        if sources:
-            ax.text(x + width / 2, base - 0.2, sources, ha="center", va="top", fontsize=7.5, color=INK_MUTED,
-                    style="italic", linespacing=1.3)
-
-    registry_y = base + height + 0.55
-    ax.add_patch(FancyBboxPatch((0.05, registry_y), 5 * width + 4 * gap, 0.5,
-                                boxstyle="round,pad=0,rounding_size=0.08", linewidth=0.8,
-                                facecolor=WHITE, edgecolor=INK_SECONDARY))
-    ax.text(0.05 + (5 * width + 4 * gap) / 2, registry_y + 0.25, "Registry: declared domain knowledge, read by every step",
-            ha="center", va="center", fontsize=8, color=INK)
-    for index in range(5):
-        x = 0.05 + index * (width + gap) + width / 2
+            arrow(ax, (xs[index - 1] + radius, line_y), (x - radius, line_y))
         if index < 2:
-            arrow(ax, (x, base + height), (x, registry_y))
+            arrow(ax, (x, line_y + radius), (x, band_y))
         else:
-            arrow(ax, (x, registry_y), (x, base + height))
+            arrow(ax, (x, band_y), (x, line_y + radius))
+        label(ax, x, 2.32, title, fontweight="bold")
+        for row, item in enumerate(items):
+            label(ax, x, 2.03 - row * 0.25, item, size=7.5, colour=INK_SECONDARY)
+        if sources:
+            label(ax, x, 1.28, sources, size=7, colour=INK_MUTED, style="italic", va="top", linespacing=1.2)
 
-    third = 0.05 + 2 * (width + gap) + width - 0.2
-    fifth = 0.05 + 4 * (width + gap) + width / 2
-    loop_y = 0.3
-    ax.plot([fifth, fifth, third], [base, loop_y, loop_y], color=INK_SECONDARY, linewidth=0.8, linestyle="--")
-    arrow(ax, (third, loop_y), (third, base), dashed=True)
-    ax.text((third + fifth) / 2, loop_y, "labelling rounds until error levels off", ha="center", va="center",
-            fontsize=7.5, color=INK_MUTED, style="italic", backgroundcolor=WHITE)
+    loop_y, dashes = 0.38, (0, (3, 2))
+    ax.plot([xs[4], xs[4], xs[2]], [1.08, loop_y, loop_y], color=INK_MUTED, linewidth=0.8, linestyle=dashes)
+    arrow(ax, (xs[2], loop_y), (xs[2], 0.74), colour=INK_MUTED, dashed=True)
+    label(ax, xs[3], loop_y, "labelling rounds until test error levels off", size=7,
+          colour=INK_MUTED, style="italic", backgroundcolor=WHITE)
     return fig
 
 
-def stack(ax, x, y, w, h, depth=2, offset=0.09, **kwargs):
-    for layer in range(depth, 0, -1):
-        ax.add_patch(FancyBboxPatch((x + layer * offset, y + layer * offset), w, h,
-                                    boxstyle="round,pad=0,rounding_size=0.06", linewidth=0.6,
-                                    facecolor=kwargs.get("fill", NEUTRAL), edgecolor=INK_MUTED))
-    box(ax, x, y, w, h, **kwargs)
+FAMILIES = ("Environmental impact", "Circularity", "Life-cycle cost", "Health", "Technical performance")
+TOKEN_FAMILIES = (0, 0, 1, 1, 2, 3, 4, 4)
+DECLARED_EDGE = INK_MUTED
+
+
+def block(ax, x, y, w, h, fill=LEARNED_FILL, edge=POSITIVE, dashed=False, radius=0.08, linewidth=0.8):
+    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle=f"round,pad=0,rounding_size={radius}", linewidth=linewidth,
+                                facecolor=fill, edgecolor=edge, linestyle=(0, (2.5, 1.5)) if dashed else "-"))
+
+
+def token(ax, x, y, size, family, missing=False):
+    if missing:
+        block(ax, x, y, size, size, fill=WHITE, edge=INK_MUTED, dashed=True, radius=0.03, linewidth=0.6)
+    else:
+        colour = BLUES[family]
+        block(ax, x, y, size, size, fill=colour, edge=BLUES[0] if family == 4 else colour, radius=0.03, linewidth=0.6)
+
+
+def label(ax, x, y, text, size=8.5, colour=INK, **kwargs):
+    ax.text(x, y, text, ha=kwargs.pop("ha", "center"), va=kwargs.pop("va", "center"), fontsize=size, color=colour,
+            **kwargs)
+
+
+def vdots(ax, x, y):
+    label(ax, x, y, r"$\vdots$", size=10, colour=INK_MUTED)
+
+
+def link(ax, start, end, rad, colour=POSITIVE):
+    ax.add_patch(FancyArrowPatch(start, end, arrowstyle="-", connectionstyle=f"arc3,rad={rad}", linewidth=0.55,
+                                 color=colour, alpha=0.7, shrinkA=0, shrinkB=0, zorder=2))
+
+
+def node(ax, x, y, radius=0.05, colour=POSITIVE):
+    ax.add_patch(Circle((x, y), radius, facecolor=WHITE, edgecolor=colour, linewidth=0.7, zorder=3))
+
+
+def strip(ax, x, y, cells, fill, cell=0.14, gap=0.03, height=0.26):
+    for k in range(cells):
+        block(ax, x + k * (cell + gap), y - height / 2, cell, height, fill=fill, edge=fill, radius=0.02)
+    return x + cells * (cell + gap) - gap
+
+
+def legend_row(fig, ax, entries, centre, y, swatch_w, size=7.5, gap=0.12, spacing=0.5):
+    """Swatches with their names in one row, centred, spaced by the rendered width of each name."""
+    renderer = fig.canvas.get_renderer()
+    to_data = ax.transData.inverted()
+    widths = []
+    for _, name in entries:
+        probe = ax.text(0, 0, name, fontsize=size)
+        box = probe.get_window_extent(renderer)
+        widths.append(to_data.transform((box.x1, 0))[0] - to_data.transform((box.x0, 0))[0])
+        probe.remove()
+    total = sum(swatch_w + gap + width for width in widths) + spacing * (len(entries) - 1)
+    x = centre - total / 2
+    for (draw, name), width in zip(entries, widths):
+        draw(x, y)
+        label(ax, x + swatch_w + gap, y, name, size=size, colour=INK_SECONDARY, ha="left")
+        x += swatch_w + gap + width + spacing
 
 
 def architecture_figure(plt):
-    fig, ax = canvas(plt, 13.4, 6.4, bottom=0.6)
-    top = 3.0
+    fig, ax = canvas(plt, 12.6, 5.65, bottom=-0.12)
+    rows = (4.55, 3.8, 2.85)
+    dots_y = 3.35
+    heading_y = 5.38
+    top, bottom = 5.0, 2.15
+    cell, step = 0.17, 0.215
+    missing = (1, 5)
 
-    token_x, token_w, token_h = 0.2, 2.6, 2.7
-    stack(ax, token_x, top, token_w, token_h, heading="Indicator tokens",
-          lines=("one per indicator", "of the category,", "for each alternative", "", "identity: family", "+ indicator", "+ level",
-                 "+ numeric channels"))
+    grid_x = 0.15
+    for row, y in enumerate(rows):
+        for column in range(len(TOKEN_FAMILIES)):
+            colour = WHITE if (row, column) == missing else NEUTRAL
+            block(ax, grid_x + column * step, y - cell / 2, cell, cell, fill=colour, edge=DECLARED_EDGE,
+                  dashed=(row, column) == missing, radius=0.02, linewidth=0.6)
+    grid_end = grid_x + len(TOKEN_FAMILIES) * step - (step - cell)
+    vdots(ax, (grid_x + grid_end) / 2, dots_y)
+    label(ax, (grid_x + grid_end) / 2, heading_y, "Shortlist", fontweight="bold")
 
-    encoder_x = 3.35
-    stack(ax, encoder_x, top, 2.3, token_h, heading="Encoder", lines=("self-attention", "among an alternative's", "tokens", "",
-                                                                       "pooling with a", "conditioned query"),
-          fill=LEARNED_FILL, edge=POSITIVE)
-    arrow(ax, (token_x + token_w, top + token_h / 2), (encoder_x, top + token_h / 2))
+    registry_x, registry_w = 2.2, 1.55
+    block(ax, registry_x, bottom, registry_w, top - bottom, fill=NEUTRAL, edge=DECLARED_EDGE)
+    centre = registry_x + registry_w / 2
+    for y, text in ((4.35, "Indicators of\nthe category"), (3.65, "Reference\nranges"), (2.9, "Context\ndeclarations")):
+        label(ax, centre, y, text, size=7.5, colour=INK_SECONDARY, linespacing=1.15)
+    label(ax, centre, heading_y, "Registry", fontweight="bold")
+    for y in rows:
+        arrow(ax, (grid_end + 0.06, y), (registry_x, y))
 
-    embeddings_x = 6.2
-    for slot, label in enumerate(("$a_1$", "$a_2$", "...", "$a_n$")):
-        y = top + token_h - 0.55 - slot * 0.6
-        if label != "...":
-            ax.add_patch(FancyBboxPatch((embeddings_x, y), 0.6, 0.42, boxstyle="round,pad=0,rounding_size=0.05",
-                                        linewidth=0.6, facecolor=WHITE, edgecolor=INK_SECONDARY))
-        ax.text(embeddings_x + 0.3, y + 0.21, label, ha="center", va="center", fontsize=8, color=INK)
-    arrow(ax, (encoder_x + 2.3 + 0.18, top + token_h / 2), (embeddings_x, top + token_h / 2))
+    tokens_x = registry_x + registry_w + 0.35
+    for row, y in enumerate(rows):
+        for index, family in enumerate(TOKEN_FAMILIES):
+            token(ax, tokens_x + index * step, y - cell / 2, cell, family, missing=(row, index) == missing)
+        arrow(ax, (registry_x + registry_w, y), (tokens_x - 0.06, y))
+    tokens_end = tokens_x + len(TOKEN_FAMILIES) * step - (step - cell)
+    vdots(ax, (tokens_x + tokens_end) / 2, dots_y)
+    label(ax, (tokens_x + tokens_end) / 2, heading_y, "Tokens $t_{ij}$", fontweight="bold")
 
-    comparator_x = 7.35
-    box(ax, comparator_x, top, 2.3, token_h, heading="Comparator",
-        lines=("self-attention", "across the alternatives", "of the shortlist", "", "sees no indicator:", "shared by every",
-               "category"), fill=LEARNED_FILL, edge=POSITIVE)
-    arrow(ax, (embeddings_x + 0.6, top + token_h / 2), (comparator_x, top + token_h / 2))
+    encoder_x, encoder_w = tokens_end + 0.35, 1.45
+    block(ax, encoder_x, bottom, encoder_w, top - bottom)
+    xs = [encoder_x + 0.25 + k * 0.32 for k in range(4)]
+    for y in rows:
+        for a in range(4):
+            for b in range(a + 1, 4):
+                link(ax, (xs[a], y - 0.05), (xs[b], y - 0.05), rad=0.55)
+        for x in xs:
+            node(ax, x, y - 0.05)
+        arrow(ax, (tokens_end + 0.06, y), (encoder_x, y))
+    vdots(ax, encoder_x + encoder_w / 2, dots_y)
+    label(ax, encoder_x + encoder_w / 2, heading_y, "Encoder", fontweight="bold")
 
-    head_x = 10.2
-    box(ax, head_x, top, 1.9, token_h, heading="Scoring head",
-        lines=("alternative", "+ shortlist mean", "+ conditioning", "", "sigmoid"), fill=LEARNED_FILL, edge=POSITIVE)
-    arrow(ax, (comparator_x + 2.3, top + token_h / 2), (head_x, top + token_h / 2))
+    vector_x = encoder_x + encoder_w + 0.3
+    for i, y in zip("12n", rows):
+        vector_end = strip(ax, vector_x, y, 3, BLUES[1], cell=0.1, gap=0.025, height=0.32)
+        label(ax, (vector_x + vector_end) / 2, y + 0.3, f"$a_{i}$", size=8)
+        arrow(ax, (encoder_x + encoder_w, y), (vector_x - 0.04, y))
+    vdots(ax, (vector_x + vector_end) / 2, dots_y)
 
-    ax.text(12.75, top + token_h / 2, "$s_1, \\ldots, s_n$\nin [0, 1]", ha="center", va="center", fontsize=8.5, color=INK)
-    arrow(ax, (head_x + 1.9, top + token_h / 2), (12.25, top + token_h / 2))
+    comparator_x, comparator_w = vector_end + 0.3, 1.25
+    block(ax, comparator_x, bottom, comparator_w, top - bottom)
+    column_x = comparator_x + 0.4
+    for a in range(len(rows)):
+        for b in range(a + 1, len(rows)):
+            link(ax, (column_x, rows[a]), (column_x, rows[b]), rad=-0.35)
+    for y in rows:
+        node(ax, column_x, y, radius=0.07)
+        arrow(ax, (vector_end + 0.04, y), (comparator_x, y))
+    label(ax, comparator_x + comparator_w / 2, heading_y, "Comparator", fontweight="bold")
 
-    conditioning_y = 0.75
-    box(ax, 4.6, conditioning_y, 5.0, 1.25, heading="Conditioning",
-        lines=("category, mean of stakeholders, mean of contexts", "embedded and projected"), fill=LEARNED_FILL, edge=POSITIVE)
-    for x in (encoder_x + 1.15, comparator_x + 1.15, head_x + 0.95):
-        arrow(ax, (min(max(x, 4.75), 9.45), conditioning_y + 1.25), (x, top))
+    head_x, head_w = comparator_x + comparator_w + 0.45, 0.8
+    block(ax, head_x, bottom, head_w, top - bottom)
+    for y in rows:
+        label(ax, head_x + head_w / 2, y, r"$\sigma$", size=10, colour=POSITIVE)
+        arrow(ax, (comparator_x + comparator_w, y), (head_x, y))
+    arrow(ax, (comparator_x + comparator_w, 2.36), (head_x, 2.36))
+    label(ax, comparator_x + comparator_w + 0.225, 2.55, r"$\bar{h}$", size=8)
+    vdots(ax, head_x + head_w / 2, dots_y)
+    label(ax, head_x + head_w / 2, heading_y, "Head", fontweight="bold")
 
-    box(ax, 0.2, conditioning_y, 3.6, 1.25, heading="Registry",
-        lines=("active contexts set relevance,", "direction and strength"))
-    arrow(ax, (0.2 + 1.8, conditioning_y + 1.25), (token_x + token_w / 2, top), label="context channels",
-          label_offset=(0.0, 0.0))
+    score_x = head_x + head_w + 0.35
+    for i, y in zip("12n", rows):
+        arrow(ax, (head_x + head_w, y), (score_x, y))
+        label(ax, score_x + 0.06, y, f"$s_{i}$", ha="left")
+    vdots(ax, score_x + 0.2, dots_y)
 
-    ax.text(0.2, 6.15, "Shortlist of 2 to 5 alternatives under contexts and stakeholders", fontsize=8, color=INK_SECONDARY,
-            va="center", style="italic")
+    inputs = (("Category", 1.65), ("Contexts", 1.15), ("Stakeholders", 0.65))
+    chip_x, chip_w = 0.15, 1.6
+    bus_x = centre
+    embed_x = tokens_x + 0.25
+    for name, y in inputs:
+        block(ax, chip_x, y - 0.17, chip_w, 0.34, fill=WHITE, edge=DECLARED_EDGE, radius=0.06, linewidth=0.7)
+        label(ax, chip_x + chip_w / 2, y, name, size=8)
+        arrow(ax, (chip_x + chip_w, y), (embed_x - 0.06, y))
+        strip(ax, embed_x, y, 4, BLUES[3])
+    for _, y in inputs[:2]:
+        ax.add_patch(Circle((bus_x, y), 0.035, facecolor=INK_SECONDARY, edgecolor="none", zorder=4))
+    arrow(ax, (bus_x, inputs[1][1]), (bus_x, bottom))
+
+    embed_end = embed_x + 4 * 0.17 - 0.03
+    merge_x, vector_c = embed_end + 0.3, embed_end + 0.6
+    for _, y in inputs:
+        ax.plot([embed_end + 0.05, merge_x], [y, inputs[1][1]], color=INK_SECONDARY, linewidth=0.8)
+    arrow(ax, (merge_x, inputs[1][1]), (vector_c - 0.04, inputs[1][1]))
+    c_end = strip(ax, vector_c, inputs[1][1], 4, BLUES[1])
+    c_mid = (vector_c + c_end) / 2
+    label(ax, c_end + 0.15, inputs[1][1], "$c$", ha="left")
+
+    bus_y = 1.88
+    targets = (encoder_x + encoder_w / 2, comparator_x + comparator_w / 2, head_x + head_w / 2)
+    ax.plot([min(c_mid, targets[0]), targets[-1]], [bus_y, bus_y], color=INK_SECONDARY, linewidth=0.8)
+    ax.plot([c_mid, c_mid], [inputs[1][1] + 0.13, bus_y], color=INK_SECONDARY, linewidth=0.8)
+    for x in targets:
+        arrow(ax, (x, bus_y), (x, bottom))
+
+    swatch_w, swatch_h = 0.34, 0.2
+
+    def learned(x, y):
+        block(ax, x, y - swatch_h / 2, swatch_w, swatch_h, radius=0.03)
+
+    def declared(x, y):
+        block(ax, x, y - swatch_h / 2, swatch_w, swatch_h, fill=NEUTRAL, edge=DECLARED_EDGE, radius=0.03)
+
+    def families(x, y):
+        bar = swatch_w / len(FAMILIES)
+        for k in range(len(FAMILIES)):
+            ax.add_patch(Rectangle((x + k * bar, y - swatch_h / 2), bar, swatch_h, facecolor=BLUES[k], edgecolor="none"))
+        ax.add_patch(Rectangle((x, y - swatch_h / 2), swatch_w, swatch_h, facecolor="none", edgecolor=BLUES[0],
+                               linewidth=0.6))
+
+    def missing_value(x, y):
+        block(ax, x, y - swatch_h / 2, swatch_w, swatch_h, fill=WHITE, edge=INK_MUTED, dashed=True, radius=0.03,
+              linewidth=0.6)
+
+    legend_row(fig, ax, ((learned, "Learned"), (declared, "Declared"), (families, "Indicator family"),
+                         (missing_value, "Missing value")), centre=6.3, y=0.12, swatch_w=swatch_w)
     return fig
 
 
