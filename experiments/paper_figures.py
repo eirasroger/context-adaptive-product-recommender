@@ -410,9 +410,11 @@ def _error_bars(ax, points: dict, colour: str, label: str) -> None:
 
 
 def learning_figure(plt):
-    """(a) Each new category's language-model test error as labels were added; (b) concrete's on its fixed fold."""
+    """(a) Each new category's language-model test error as its labels were added; (b) concrete's on its fixed fold. One error scale."""
+    from matplotlib.ticker import FuncFormatter, MultipleLocator
+
     history = labelling_history()
-    fig, (curves, concrete) = plt.subplots(1, 2, figsize=(PAGE_WIDTH_IN, 2.6))
+    fig, (curves, concrete) = plt.subplots(1, 2, figsize=(PAGE_WIDTH_IN, 2.6), sharey=True)
     for colour, (key, name) in zip(blues(2), NEW_CATEGORIES):
         first = {}
         for entry in history:
@@ -420,21 +422,29 @@ def learning_figure(plt):
                 first.setdefault(labels_of(entry[key]), entry[key])
         _error_bars(curves, first, colour, name)
     curves.set_xlabel("Language-model labels in the category", fontsize=8)
-    curves.set_ylabel("Gap fidelity", fontsize=8)
     curves.set_title("(a) Facade systems and indoor partitions", fontsize=9, loc="left", color=INK)
+    curves.set_xlim(-300, 10500)
+    curves.xaxis.set_major_locator(MultipleLocator(2500))
 
     reference = json.loads(PRECURSOR_STUDY.read_text(encoding="utf-8"))["llm"]["generic_concrete"]
     points = {}
     for entry in history:
         points.setdefault(sum(labels_of(entry[key]) for key, _ in NEW_CATEGORIES if key in entry), entry["concrete"])
-    _error_bars(concrete, points, blues(2)[0], "Trained with the new categories")
+    _error_bars(concrete, points, blues(2)[0], "All categories")
     concrete.axhline(sum(seed["gap"] for seed in reference.values()) / len(reference),
-                     color=INK_SECONDARY, linewidth=0.8, linestyle="--", label="Trained on concrete alone")
+                     color=INK_SECONDARY, linewidth=0.8, linestyle="--", label="Baseline")
     concrete.set_xlabel("Language-model labels in the new categories", fontsize=8)
-    concrete.set_ylabel("Gap fidelity", fontsize=8)
     concrete.set_title("(b) Concrete", fontsize=9, loc="left", color=INK)
+    concrete.set_xlim(-600, 21000)
+    concrete.xaxis.set_major_locator(MultipleLocator(5000))
+
+    curves.set_ylabel("Gap fidelity", fontsize=8)
+    curves.set_ylim(0.06, 0.17)
+    curves.yaxis.set_major_locator(MultipleLocator(0.02))
+    curves.yaxis.set_major_formatter(FuncFormatter(lambda value, _: f"{value:.2f}"))
     for ax in (curves, concrete):
-        ax.legend(frameon=False, fontsize=8)
+        ax.xaxis.set_major_formatter(FuncFormatter(lambda value, _: f"{value:,.0f}"))
+        ax.legend(frameon=False, fontsize=8, loc="upper right")
         ax.tick_params(labelsize=8)
         ax.grid(color=GRID, linewidth=0.5)
         ax.set_axisbelow(True)
