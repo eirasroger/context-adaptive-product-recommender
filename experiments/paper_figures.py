@@ -69,20 +69,20 @@ def canvas(plt, width, height, bottom=0.0):
     return fig, ax
 
 
-METHOD_STEPS = ("Category", "Contexts", "Data set", "Training", "Evaluation")
+METHOD_STEPS = ("Category\ndefinition", "Context\nselection", "Data set\nconstruction", "Model and\ntraining", "Evaluation")
 
 
 def method_figure(plt):
-    fig, ax = canvas(plt, 13.5, 3.05, bottom=0.2)
-    spacing, first, box_w, box_h = 2.7, 1.35, 1.9, 0.62
+    fig, ax = canvas(plt, 13.5, 3.15, bottom=0.2)
+    spacing, first, box_w, box_h = 2.7, 1.35, 1.9, 0.78
     xs = [first + index * spacing for index in range(len(METHOD_STEPS))]
-    box_y, band_y, band_h, loop_y = 1.05, 2.3, 0.42, 0.55
+    box_y, band_y, band_h, loop_y = 1.0, 2.4, 0.42, 0.55
 
     block(ax, 0.1, band_y, 13.3, band_h, fill=NEUTRAL, edge=INK_MUTED)
     label(ax, 6.75, band_y + band_h / 2, "Registry", fontweight="bold")
     for index, (x, title) in enumerate(zip(xs, METHOD_STEPS)):
         block(ax, x - box_w / 2, box_y, box_w, box_h, fill=WHITE, edge=INK_SECONDARY)
-        label(ax, x, box_y + box_h / 2, title)
+        label(ax, x, box_y + box_h / 2, title, linespacing=1.2)
         if index:
             arrow(ax, (xs[index - 1] + box_w / 2, box_y + box_h / 2), (x - box_w / 2, box_y + box_h / 2))
         if index < 2:
