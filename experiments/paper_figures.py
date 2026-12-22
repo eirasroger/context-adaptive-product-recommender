@@ -69,47 +69,30 @@ def canvas(plt, width, height, bottom=0.0):
     return fig, ax
 
 
-METHOD_STEPS = (
-    ("Category", ("Functional unit", "Indicators and ranges", "Stakeholders"), "Governing standards,\nEN 15804+A2"),
-    ("Contexts", ("Long list, screening", "Prevalence, pilot", "Expert review"), "Codes, frameworks,\nliterature"),
-    ("Data set", ("Products from EPDs", "Shortlists with gaps", "Three label sources"), "EPD registries,\ncost databases"),
-    ("Training", ("One joint model", "Source-weighted loss"), ""),
-    ("Evaluation", ("Metrics, assertions", "Precursor comparison", "Expert validation", "Regression gate"), ""),
-)
+METHOD_STEPS = ("Category", "Contexts", "Data set", "Training", "Evaluation")
 
 
 def method_figure(plt):
-    fig, ax = canvas(plt, 13.5, 4.2, bottom=0.1)
-    spacing, first = 2.7, 1.35
+    fig, ax = canvas(plt, 13.5, 3.05, bottom=0.2)
+    spacing, first, box_w, box_h = 2.7, 1.35, 1.9, 0.62
     xs = [first + index * spacing for index in range(len(METHOD_STEPS))]
-    line_y, radius = 2.85, 0.28
-    band_y, band_h = 3.6, 0.42
+    box_y, band_y, band_h, loop_y = 1.05, 2.3, 0.42, 0.55
 
     block(ax, 0.1, band_y, 13.3, band_h, fill=NEUTRAL, edge=INK_MUTED)
     label(ax, 6.75, band_y + band_h / 2, "Registry", fontweight="bold")
-
-    for index, (x, (title, items, sources)) in enumerate(zip(xs, METHOD_STEPS)):
-        learned = title == "Training"
-        ax.add_patch(Circle((x, line_y), radius, facecolor=LEARNED_FILL if learned else WHITE,
-                            edgecolor=POSITIVE if learned else INK_SECONDARY, linewidth=0.9, zorder=3))
-        label(ax, x, line_y, str(index + 1), size=9, fontweight="bold", colour=POSITIVE if learned else INK)
+    for index, (x, title) in enumerate(zip(xs, METHOD_STEPS)):
+        block(ax, x - box_w / 2, box_y, box_w, box_h, fill=WHITE, edge=INK_SECONDARY)
+        label(ax, x, box_y + box_h / 2, title)
         if index:
-            arrow(ax, (xs[index - 1] + radius, line_y), (x - radius, line_y))
+            arrow(ax, (xs[index - 1] + box_w / 2, box_y + box_h / 2), (x - box_w / 2, box_y + box_h / 2))
         if index < 2:
-            arrow(ax, (x, line_y + radius), (x, band_y))
+            arrow(ax, (x, box_y + box_h), (x, band_y))
         else:
-            arrow(ax, (x, band_y), (x, line_y + radius))
-        label(ax, x, 2.32, title, fontweight="bold")
-        for row, item in enumerate(items):
-            label(ax, x, 2.03 - row * 0.25, item, size=7.5, colour=INK_SECONDARY)
-        if sources:
-            label(ax, x, 1.28, sources, size=7, colour=INK_MUTED, style="italic", va="top", linespacing=1.2)
+            arrow(ax, (x, band_y), (x, box_y + box_h))
 
-    loop_y, dashes = 0.38, (0, (3, 2))
-    ax.plot([xs[4], xs[4], xs[2]], [1.08, loop_y, loop_y], color=INK_MUTED, linewidth=0.8, linestyle=dashes)
-    arrow(ax, (xs[2], loop_y), (xs[2], 0.74), colour=INK_MUTED, dashed=True)
-    label(ax, xs[3], loop_y, "labelling rounds until test error levels off", size=7,
-          colour=INK_MUTED, style="italic", backgroundcolor=WHITE)
+    ax.plot([xs[4], xs[4], xs[2]], [box_y, loop_y, loop_y], color=INK_SECONDARY, linewidth=0.8)
+    arrow(ax, (xs[2], loop_y), (xs[2], box_y))
+    label(ax, xs[3], loop_y, "Labelling rounds", size=7.5, colour=INK_SECONDARY, backgroundcolor=WHITE)
     return fig
 
 
